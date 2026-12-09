@@ -342,6 +342,10 @@ const TZ="Europe/Helsinki";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* Open-Meteo laskee jokaisen pisteen omaksi kutsukseen (ilmainen raja 600/min): tallennetaan vastaukset hetkeksi ja käytetään vanhaa, jos raja tulee vastaan */
+async function omJson(urls,key,ttl){const c=store.get(key);if(c&&Date.now()-c.t<ttl)return c.j;let last;
+  for(const u of urls){try{const r=await fetch(u);if(r.ok){const j=await r.json();try{const pf=key.split(":")[0]+":";for(const k of Object.keys(localStorage))if(k.startsWith(pf)&&k!==key&&!(Date.now()-(store.get(k)?.t||0)<12*36e5))localStorage.removeItem(k)}catch(e){}store.set(key,{t:Date.now(),j});return j}last=r.status}catch(e){last=e.message}}
+  if(c&&Date.now()-c.t<12*36e5)return c.j;throw new Error("Open-Meteo "+last)}
 const fmtP=new Intl.DateTimeFormat("fi-FI",{timeZone:TZ,year:"numeric",month:"numeric",day:"numeric",hour:"numeric",hourCycle:"h23",weekday:"short"});
 const parts=d=>{const o={};for(const p of fmtP.formatToParts(d))o[p.type]=p.value;return{key:o.year+"-"+o.month.padStart(2,"0")+"-"+o.day.padStart(2,"0"),h:+o.hour,wd:o.weekday,dm:o.day+"."+o.month+"."}};
 const num=(v,d=0)=>v==null||isNaN(v)?"–":(v<0?"−":"")+Math.abs(v).toFixed(d).replace(".",",");
@@ -386,8 +390,7 @@ function hourly(out,h,i,arr){const nx=arr[i+1],step=nx?Math.round((nx.t-h.t)/36e
 function wmoCat(c,night){if(c==null)return null;if(c===0)return night?"moon":"sun";if(c<=2)return night?"partlyn":"partly";if(c===3)return"cloud";if(c===45||c===48)return"fog";if(c===56||c===57||c===66||c===67)return"sleet";if(c>=51&&c<=61||c===80)return"lrain";if(c>=63&&c<=65||c===81||c===82)return"rain";if(c>=71&&c<=77||c===85||c===86)return"snow";if(c>=95)return"thunder";return"cloud"}
 async function getEC(lat,lon){
   const u=m=>`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&hourly=temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation,cloud_cover,weather_code,is_day&wind_speed_unit=ms&forecast_days=10&timezone=UTC&models=${m}`;
-  let r=await fetch(u("ecmwf_ifs"));if(!r.ok)r=await fetch(u("ecmwf_ifs025"));if(!r.ok)throw new Error("ECMWF "+r.status);
-  const H=(await r.json()).hourly;const now=Date.now()-36e5;
+  const H=(await omJson([u("ecmwf_ifs"),u("ecmwf_ifs025")],`gs-ec:${lat.toFixed(2)},${lon.toFixed(2)}`,30*6e4)).hourly;const now=Date.now()-36e5;
   return H.time.map((t,k)=>{const h={t:new Date(t+"Z"),span:1,temp:H.temperature_2m[k],wind:H.wind_speed_10m[k],gust:H.wind_gusts_10m[k],dir:H.wind_direction_10m[k],rain:H.precipitation[k],cloud:H.cloud_cover[k]};h.cat=wmoCat(H.weather_code[k],H.is_day[k]===0)||derive(h,H.is_day[k]===0);return h}).filter(h=>h.temp!=null&&+h.t>=now);
 }
 function demo(lat,lon,seed,bias){
@@ -589,11 +592,10 @@ const PAL=[[0.1,[150,205,255,.42]],[0.4,[90,165,255,.58]],[1,[40,115,235,.7]],[2
 function pcol(v){if(v<PAL[0][0])return null;for(let i=PAL.length-1;i>=0;i--)if(v>=PAL[i][0]){const a=PAL[i],b=PAL[i+1];if(!b)return a[1];const f=(v-a[0])/(b[0]-a[0]);return a[1].map((x,k)=>x+(b[1][k]-x)*f)}return null}
 $("#rlegend").innerHTML=`<span>Heikko</span><b style="background:linear-gradient(90deg,${PAL.map(p=>`rgba(${p[1].slice(0,3).join(",")},${p[1][3]})`).join(",")})"></b><span>Voimakas</span>`;
 async function fcGrid(lat,lon){
-  const N=13,dy=1.4,dx=2.8,la=[],lo=[];
+  const N=9,dy=1.4,dx=2.8,la=[],lo=[];
   for(let i=0;i<N;i++)for(let j=0;j<N;j++){la.push((lat+dy-2*dy*i/(N-1)).toFixed(3));lo.push((lon-dx+2*dx*j/(N-1)).toFixed(3))}
   const u=m=>`https://api.open-meteo.com/v1/forecast?latitude=${la.join(",")}&longitude=${lo.join(",")}&hourly=precipitation&forecast_hours=13&timezone=UTC`+(m?`&models=${m}`:"");
-  let r=await fetch(u("metno_seamless"));if(!r.ok)r=await fetch(u(""));if(!r.ok)throw new Error("Open-Meteo "+r.status);
-  let j=await r.json();if(!Array.isArray(j))j=[j];
+  let j=await omJson([u("metno_seamless"),u("")],`gs-fc:${lat.toFixed(2)},${lon.toFixed(2)}`,20*6e4);if(!Array.isArray(j))j=[j];
   const times=j[0].hourly.time.map(t=>new Date(t+"Z"));
   return{N,b:[[lat-dy,lon-dx],[lat+dy,lon+dx]],times,v:times.map((_,k)=>j.map(p=>p.hourly.precipitation[k]??0))};
 }
