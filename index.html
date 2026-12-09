@@ -107,10 +107,10 @@ button:hover{background:color-mix(in srgb,var(--panel),var(--ink) 6%)}
 .row.head div{display:flex;align-items:center;gap:6px}
 .t{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 .t small{display:block;font-weight:400;color:var(--mute);font-size:13px}
-.cell{display:grid;grid-template-columns:34px 4.6em minmax(0,1fr) auto;gap:10px;align-items:center;min-height:50px;font-variant-numeric:tabular-nums;padding:3px 10px;border-radius:12px;background:color-mix(in srgb,var(--c) 6%,transparent)}
+.cell{display:grid;grid-template-columns:34px minmax(max-content,1fr) minmax(max-content,1fr) minmax(max-content,1fr);gap:8px;align-items:center;min-height:50px;font-variant-numeric:tabular-nums;padding:3px 10px;border-radius:12px;background:color-mix(in srgb,var(--c) 6%,transparent)}
 .cell svg{width:34px;height:34px}
 .cell .tp{font-weight:600;font-size:24px;white-space:nowrap;letter-spacing:-.02em;line-height:1.1}
-.cell small{display:block;font-size:13px;font-weight:400;color:var(--mute);letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell small{display:block;font-size:13px;font-weight:400;color:var(--mute);letter-spacing:0;white-space:nowrap}
 .w b{font-size:17px}
 .w .g{color:var(--mute)}
 .t.dl{background:linear-gradient(90deg,color-mix(in srgb,#f5b72f 28%,transparent),transparent);border-radius:10px;padding:8px 6px}
@@ -133,7 +133,10 @@ button:hover{background:color-mix(in srgb,var(--panel),var(--ink) 6%)}
 .alen{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:12px;color:var(--mute);line-height:1.2}
 .alen b{display:block;font-size:15px;color:var(--ink)}
 .sunp{margin:0;font-weight:600}
-.w{white-space:nowrap;font-size:14px;display:flex;align-items:center;gap:4px}
+.w{white-space:nowrap;font-size:14px;display:grid;grid-template-columns:auto auto;align-items:center;column-gap:4px;line-height:1.25}
+.w small{grid-column:1/-1}
+.cell .w{justify-self:center}
+.cell .r{justify-self:end}
 .w i{display:inline-block;width:18px;height:18px;font-size:17px;font-weight:700;font-style:normal;line-height:18px;text-align:center;color:var(--green)}
 .r{white-space:nowrap;font-size:15px;color:var(--fmi);text-align:right;font-weight:600}
 .r small{font-weight:400}
@@ -387,7 +390,7 @@ function renderHours(){
   const times=showNight?allT:allT.filter(golfH);
   const n=SRC.length;
   const head=`<div class="row head" style="--n:${n}"><div>Klo</div>${SRC.map(s=>`<div><span class="dot" style="--c:${s.c}"></span>${s.name}</div>`).join("")}</div>`;
-  const rows=times.map(t=>{const p=parts(new Date(t)),dl=!isNight(new Date(t),loc.lat,loc.lon);return`<div class="row" style="--n:${n}"><div class="t ${dl?"dl":"nt"}">${String(p.h).padStart(2,"0")}.00<small>${view==="hours"&&p.h===0?esc(p.wd):dl?"valoisaa":"pimeää"}</small></div>${SRC.map(s=>{const h=at(data[s.id],t);if(!h)return`<div class="cell na" style="--c:${s.c}">${data[s.id]?"ei tuntiarvoa":"ei dataa"}</div>`;const r=h.rain||0;return`<div class="cell${h.ip?" ip":""}" style="--c:${s.c}"${h.ip?` title="Arvio: ${s.name} antaa tämän ajan ennusteen 6 tunnin välein, tunnit on tasoitettu"`:""}>${icon(h.cat)}<span class="tp">${deg(h.temp)}<small>Tuntuu ${deg(feels(h.temp,h.wind))}</small></span><span class="w">${arrow(h.dir)}<b>${num(h.wind)}</b>${h.gust!=null?`<span class="g">(${num(h.gust)})</span>`:""}</span><span class="r ${r?"":"z"}">${r?num(r,1)+(h.span>1?" mm/6 h":" mm"):"0 mm"}<small>${LABEL[h.cat]||""}</small></span></div>`}).join("")}</div>`}).join("");
+  const rows=times.map(t=>{const p=parts(new Date(t)),dl=!isNight(new Date(t),loc.lat,loc.lon);return`<div class="row" style="--n:${n}"><div class="t ${dl?"dl":"nt"}">${String(p.h).padStart(2,"0")}.00<small>${view==="hours"&&p.h===0?esc(p.wd):dl?"valoisaa":"pimeää"}</small></div>${SRC.map(s=>{const h=at(data[s.id],t);if(!h)return`<div class="cell na" style="--c:${s.c}">${data[s.id]?"ei tuntiarvoa":"ei dataa"}</div>`;const r=h.rain||0;return`<div class="cell${h.ip?" ip":""}" style="--c:${s.c}"${h.ip?` title="Arvio: ${s.name} antaa tämän ajan ennusteen 6 tunnin välein, tunnit on tasoitettu"`:""}>${icon(h.cat)}<span class="tp">${deg(h.temp)}<small>Tuntuu ${deg(feels(h.temp,h.wind))}</small></span><span class="w"><span>${arrow(h.dir)}</span><span><b>${num(h.wind)}</b>${h.gust!=null?` <span class="g">(${num(h.gust)})</span>`:""}</span><small>tuuli m/s</small></span><span class="r ${r?"":"z"}">${r?num(r,1)+(h.span>1?" mm/6 h":" mm"):"0 mm"}<small>${LABEL[h.cat]||""}</small></span></div>`}).join("")}</div>`}).join("");
   const tg=allT.length>times.length||showNight&&allT.some(t=>!golfH(t))?`<button type="button" class="nightb" id="nightb">${showNight?"Piilota yötunnit (23–05)":`Näytä yötunnit (${hidden} kpl)`}</button>`:"";
   $("#view").innerHTML=`<div class="list">${head}${rows||`<p class="lead" style="padding:16px 0">Tälle ajalle ei ole tuntiennustetta.</p>`}</div>${tg}`;const nb=$("#nightb");if(nb)nb.onclick=()=>{showNight=!showNight;renderHours()};
   chart.from=from;chart.to=to;chart.sel=-1;$("#tcs").scrollLeft=0;drawChart();
