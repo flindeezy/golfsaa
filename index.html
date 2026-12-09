@@ -139,6 +139,7 @@ button:hover{background:color-mix(in srgb,var(--panel),var(--ink) 6%)}
 .r small{font-weight:400}
 .r.z{color:var(--mute)}
 .nightb{margin-top:10px;width:100%;color:var(--mute)}
+.cell.ip .tp::before{content:"≈";font-size:15px;font-weight:400;color:var(--mute);margin-right:2px}
 .cell.na{color:var(--mute);font-size:14px;display:block;text-align:center}
 .drow{display:grid;grid-template-columns:72px repeat(var(--n),minmax(0,1fr));gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .dcell{display:grid;grid-template-columns:28px 2.6em minmax(30px,1fr) 2.6em;gap:8px;align-items:center;font-variant-numeric:tabular-nums;padding:6px 10px;border-radius:12px;background:color-mix(in srgb,var(--c) 6%,transparent)}
@@ -307,8 +308,13 @@ async function getFMI(lat,lon){
 async function getYr(lat,lon){
   const r=await fetch(`https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}`);if(!r.ok)throw new Error("Yr "+r.status);
   const j=await r.json();
-  return j.properties.timeseries.map(e=>{const i=e.data.instant.details,n1=e.data.next_1_hours,n6=e.data.next_6_hours,n=n1||n6;return{t:new Date(e.time),span:n1?1:6,temp:i.air_temperature,wind:i.wind_speed,gust:i.wind_speed_of_gust??null,dir:i.wind_from_direction,cloud:i.cloud_area_fraction,rain:n?.details?.precipitation_amount??null,cat:yrCat(n?.summary?.symbol_code)||"cloud"}});
+  return j.properties.timeseries.map(e=>{const i=e.data.instant.details,n1=e.data.next_1_hours,n6=e.data.next_6_hours,n=n1||n6;return{t:new Date(e.time),span:n1?1:6,temp:i.air_temperature,wind:i.wind_speed,gust:i.wind_speed_of_gust??null,dir:i.wind_from_direction,cloud:i.cloud_area_fraction,rain:n?.details?.precipitation_amount??null,cat:yrCat(n?.summary?.symbol_code)||"cloud"}}).reduce(hourly,[]);
 }
+function hourly(out,h,i,arr){const nx=arr[i+1],step=nx?Math.round((nx.t-h.t)/36e5):1;const pr=h.rain!=null?h.rain/h.span:null;
+  out.push({...h,span:1,rain:pr,ip:h.span>1});
+  for(let k=1;k<step;k++){const f=k/step,L=(a,b)=>a==null||b==null?(a??null):a+(b-a)*f;
+    out.push({t:new Date(+h.t+k*36e5),span:1,temp:L(h.temp,nx.temp),wind:L(h.wind,nx.wind),gust:L(h.gust,nx.gust),dir:h.dir,cloud:L(h.cloud,nx.cloud),rain:pr,cat:h.cat,ip:true})}
+  return out}
 function wmoCat(c,night){if(c==null)return null;if(c===0)return night?"moon":"sun";if(c<=2)return night?"partlyn":"partly";if(c===3)return"cloud";if(c===45||c===48)return"fog";if(c===56||c===57||c===66||c===67)return"sleet";if(c>=51&&c<=61||c===80)return"lrain";if(c>=63&&c<=65||c===81||c===82)return"rain";if(c>=71&&c<=77||c===85||c===86)return"snow";if(c>=95)return"thunder";return"cloud"}
 async function getEC(lat,lon){
   const u=m=>`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&hourly=temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation,cloud_cover,weather_code,is_day&wind_speed_unit=ms&forecast_days=10&timezone=UTC&models=${m}`;
@@ -381,7 +387,7 @@ function renderHours(){
   const times=showNight?allT:allT.filter(golfH);
   const n=SRC.length;
   const head=`<div class="row head" style="--n:${n}"><div>Klo</div>${SRC.map(s=>`<div><span class="dot" style="--c:${s.c}"></span>${s.name}</div>`).join("")}</div>`;
-  const rows=times.map(t=>{const p=parts(new Date(t)),dl=!isNight(new Date(t),loc.lat,loc.lon);return`<div class="row" style="--n:${n}"><div class="t ${dl?"dl":"nt"}">${String(p.h).padStart(2,"0")}.00<small>${view==="hours"&&p.h===0?esc(p.wd):dl?"valoisaa":"pimeää"}</small></div>${SRC.map(s=>{const h=at(data[s.id],t);if(!h)return`<div class="cell na" style="--c:${s.c}">${data[s.id]?"ei tuntiarvoa":"ei dataa"}</div>`;const r=h.rain||0;return`<div class="cell" style="--c:${s.c}">${icon(h.cat)}<span class="tp">${deg(h.temp)}<small>Tuntuu ${deg(feels(h.temp,h.wind))}</small></span><span class="w">${arrow(h.dir)}<b>${num(h.wind)}</b>${h.gust!=null?`<span class="g">(${num(h.gust)})</span>`:""}</span><span class="r ${r?"":"z"}">${r?num(r,1)+(h.span>1?" mm/6 h":" mm"):"0 mm"}<small>${LABEL[h.cat]||""}</small></span></div>`}).join("")}</div>`}).join("");
+  const rows=times.map(t=>{const p=parts(new Date(t)),dl=!isNight(new Date(t),loc.lat,loc.lon);return`<div class="row" style="--n:${n}"><div class="t ${dl?"dl":"nt"}">${String(p.h).padStart(2,"0")}.00<small>${view==="hours"&&p.h===0?esc(p.wd):dl?"valoisaa":"pimeää"}</small></div>${SRC.map(s=>{const h=at(data[s.id],t);if(!h)return`<div class="cell na" style="--c:${s.c}">${data[s.id]?"ei tuntiarvoa":"ei dataa"}</div>`;const r=h.rain||0;return`<div class="cell${h.ip?" ip":""}" style="--c:${s.c}"${h.ip?` title="Arvio: ${s.name} antaa tämän ajan ennusteen 6 tunnin välein, tunnit on tasoitettu"`:""}>${icon(h.cat)}<span class="tp">${deg(h.temp)}<small>Tuntuu ${deg(feels(h.temp,h.wind))}</small></span><span class="w">${arrow(h.dir)}<b>${num(h.wind)}</b>${h.gust!=null?`<span class="g">(${num(h.gust)})</span>`:""}</span><span class="r ${r?"":"z"}">${r?num(r,1)+(h.span>1?" mm/6 h":" mm"):"0 mm"}<small>${LABEL[h.cat]||""}</small></span></div>`}).join("")}</div>`}).join("");
   const tg=allT.length>times.length||showNight&&allT.some(t=>!golfH(t))?`<button type="button" class="nightb" id="nightb">${showNight?"Piilota yötunnit (23–05)":`Näytä yötunnit (${hidden} kpl)`}</button>`:"";
   $("#view").innerHTML=`<div class="list">${head}${rows||`<p class="lead" style="padding:16px 0">Tälle ajalle ei ole tuntiennustetta.</p>`}</div>${tg}`;const nb=$("#nightb");if(nb)nb.onclick=()=>{showNight=!showNight;renderHours()};
   chart.from=from;chart.to=to;chart.sel=-1;$("#tcs").scrollLeft=0;drawChart();
