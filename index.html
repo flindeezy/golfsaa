@@ -244,7 +244,8 @@ input{width:150px}
 @keyframes live{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 7px rgba(255,255,255,0)}}
 @media(prefers-reduced-motion:reduce){.nd .live{animation:none}}
 .ndw{font-size:14px;color:var(--mute);font-weight:500;white-space:nowrap}
-.nd b{margin-top:2px}
+.ndb{flex:1;align-self:flex-start;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:4px;padding-bottom:6px}
+.nd .ndb b{flex:none;display:block;text-align:right;margin:0}.ndb .ndw{text-align:right}
 </style>
 </head>
 <body>
@@ -427,7 +428,7 @@ async function load(){
 
 const at=(list,t)=>list?.find(h=>Math.abs(h.t-t)<30*6e4);
 const nearest=(list,t)=>list?.reduce((b,h)=>!b||Math.abs(h.t-t)<Math.abs(b.t-t)?h:b,null);
-function tick(){const el=$("#nd");if(!el)return;const d=new Date(),wd=new Intl.DateTimeFormat("fi-FI",{timeZone:TZ,weekday:"long"}).format(d),p=parts(d);const dm=new Intl.DateTimeFormat("fi-FI",{timeZone:TZ,day:"numeric",month:"long"}).format(d);el.innerHTML=`<h3><span class="live"></span>Juuri nyt</h3><span class="ndw">${esc(wd[0].toUpperCase()+wd.slice(1))} ${esc(p.dm)}</span><b>${hm(d)}</b>`}
+function tick(){const el=$("#nd");if(!el)return;const d=new Date(),wd=new Intl.DateTimeFormat("fi-FI",{timeZone:TZ,weekday:"long"}).format(d),p=parts(d);const dm=new Intl.DateTimeFormat("fi-FI",{timeZone:TZ,day:"numeric",month:"long"}).format(d);el.innerHTML=`<h3><span class="live"></span>Juuri nyt</h3><span class="ndb"><span class="ndw">${esc(wd[0].toUpperCase()+wd.slice(1))} ${esc(p.dm)}</span><b>${hm(d)}</b></span>`}
 setInterval(tick,30000);
 function renderNow(){
   const now=new Date();const n1=nearest(data.fmi,now),n2=nearest(data.yr,now),n3=nearest(data.ec,now);const ref=n1||n2||n3;
