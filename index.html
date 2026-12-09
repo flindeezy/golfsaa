@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Golfsää</title>
+<meta name="claude:search" content="Golfsää on sääsivu golfareille, joka näyttää Ilmatieteenlaitoksen ja Yr:n ennusteet rinnakkain vertailtavaksi. Valitse paikkakunta ja katso tunti-, päivä- tai kymmenen päivän ennuste sekä sadetutka. Siisti, minimalistinen ulkoasu vihreillä golfkorosteilla ja kuvitetulla väylämaisemalla.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+/* VOICE everyday, calm and exact, like a well-made phone app
+   IDEA a scorecard-clean weather board seen from the clubhouse terrace
+   PICTURE an illustrated fairway with flag and green whose sky follows the weather now
+   COLOUR white or night ground, near-black ink, fairway green accent; blue = Ilmatieteenlaitos, orange = Yr
+   TYPE system SF / Inter, weights doing the work
+   LAYOUT scene band with place and now-cards, then tabs and the comparison list; radar map last */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0f0d);--ink:light-dark(#121513,#eef2ef);--mute:light-dark(#69716c,#98a19b);--line:light-dark(#e7eae8,#242a26);--panel:light-dark(#f4f6f5,#151a17);--card:light-dark(rgba(255,255,255,.92),rgba(21,26,23,.9));--green:light-dark(#1b8748,#3fcf76);--fmi:light-dark(#2a63df,#6e98ff);--yr:light-dark(#d65d27,#ff8d54);--fc:light-dark(#9aa19d,#5f6762)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(4vw,16px)}
+nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:14px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:19px;letter-spacing:-.02em;margin-right:auto}
+.logo svg{width:26px;height:26px}
+.place{display:flex;gap:8px;flex-wrap:wrap;align-items:center;position:relative}
+select,input,button{font:inherit;font-size:16px;color:var(--ink)}
+select,input{height:44px;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:0 12px}
+input{width:200px}
+button{height:44px;border:0;border-radius:12px;padding:0 14px;background:var(--panel);cursor:pointer;font-weight:500}
+button:hover{background:color-mix(in srgb,var(--panel),var(--ink) 6%)}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.results{position:absolute;top:50px;right:0;z-index:900;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.12);min-width:260px;padding:6px;display:none}
+.results.on{display:block}
+.results button{display:block;width:100%;text-align:left;background:none;height:auto;padding:10px 12px}
+.results button:hover{background:var(--panel)}
+.results small{color:var(--mute);display:block}
+.hero{position:relative;border-radius:24px;overflow:hidden;min-height:400px;padding:28px clamp(18px,3vw,36px) 200px;--s1:#bfe2fb;--s2:#eef8ff;--h1:#7fbf6a;--h2:#4f9f52;--h3:#2f7d43;--fw:#9ed27f}
+.hero[data-sky=cloudy]{--s1:#c9d2da;--s2:#eef1f4}
+.hero[data-sky=wet]{--s1:#9fadbb;--s2:#d9e0e6}
+.hero[data-season=winter]{--h1:#e9eff2;--h2:#d5e0e5;--h3:#b9c9cf;--fw:#f6f9fa}
+:root[data-theme=dark] .hero,.hero.dark{--s1:#0f1c2b;--s2:#25384a;--h1:#20402b;--h2:#183522;--h3:#11291a;--fw:#2b5236}
+.hero>svg{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.hero>div{position:relative;z-index:1}
+.hero h1{font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.03em;margin:0;color:#101512;text-wrap:balance}
+.hero .sub{color:#3b4540;margin:6px 0 0;font-size:16px}
+:root[data-theme=dark] .hero h1,.hero.dark h1{color:#f2f5f3}
+:root[data-theme=dark] .hero .sub,.hero.dark .sub{color:#b8c3bc}
+.now{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin-top:-96px;position:relative;z-index:2;padding-inline:clamp(10px,2vw,24px)}
+.nc{background:var(--card);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:18px;padding:16px 18px;border:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center}
+.nc h3{grid-column:1/-1;margin:0;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
+.nc .big{font-size:46px;font-weight:600;letter-spacing:-.03em;line-height:1;display:flex;align-items:center;gap:8px}
+.nc .big svg{width:40px;height:40px}
+.nc ul{list-style:none;margin:0;padding:0;font-size:14px;color:var(--mute)}
+.nc ul b{color:var(--ink);font-weight:600}
+.nc.off h3,.nc.off p{opacity:.7}
+.nc.off p{grid-column:1/-1;margin:0;font-size:14px;color:var(--mute)}
+.banner{margin:16px 0 0;padding:12px 16px;border-radius:14px;background:color-mix(in srgb,var(--green) 12%,var(--bg));font-size:14px}
+.tabs{display:flex;gap:4px;background:var(--panel);padding:4px;border-radius:14px;width:max-content;max-width:100%;margin:28px 0 14px;overflow-x:auto}
+.tabs button{background:none;height:38px;border-radius:10px;padding:0 16px;color:var(--mute);white-space:nowrap}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+.days button{flex:none;height:auto;padding:8px 12px;text-align:center;line-height:1.25;border:1px solid transparent}
+.days button small{display:block;color:var(--mute);font-size:13px}
+.days button[aria-pressed=true]{background:color-mix(in srgb,var(--green) 14%,var(--bg));border-color:var(--green)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:4px 0 8px}
+.legend span{display:flex;align-items:center;gap:6px}
+.fig{position:relative;height:220px;margin-bottom:10px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font-size:13px;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.list{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:64px repeat(var(--n),minmax(0,1fr));gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row.head{font-size:13px;color:var(--mute);padding:8px 0}
+.row.head div{display:flex;align-items:center;gap:6px}
+.t{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.t small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.cell{display:grid;grid-template-columns:28px 3.2em minmax(0,1fr) auto;gap:8px;align-items:center;font-variant-numeric:tabular-nums;padding:6px 10px;border-radius:12px;background:color-mix(in srgb,var(--c) 6%,transparent)}
+.cell svg{width:28px;height:28px}
+.cell .tp{font-weight:600;font-size:18px;white-space:nowrap}
+.w{white-space:nowrap;font-size:14px;display:flex;align-items:center;gap:4px}
+.w i{display:inline-block;width:14px;height:14px;font-style:normal;line-height:14px;text-align:center;color:var(--mute)}
+.r{white-space:nowrap;font-size:14px;color:var(--fmi);text-align:right}
+.r.z{color:var(--mute)}
+.cell.na{color:var(--mute);font-size:14px;display:block;text-align:center}
+.drow{display:grid;grid-template-columns:72px repeat(var(--n),minmax(0,1fr));gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.dcell{display:grid;grid-template-columns:28px 2.6em minmax(30px,1fr) 2.6em;gap:8px;align-items:center;font-variant-numeric:tabular-nums;padding:6px 10px;border-radius:12px;background:color-mix(in srgb,var(--c) 6%,transparent)}
+.dcell svg{width:28px;height:28px}
+.lo{color:var(--mute);text-align:right;white-space:nowrap}
+.hi{font-weight:600;white-space:nowrap}
+.bar{position:relative;height:6px;border-radius:3px;background:var(--line)}
+.bar b{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#5aa9e6,#7cc576,#f2b544)}
+.dmeta{grid-column:2/-1;display:flex;gap:14px;font-size:13px;color:var(--mute);white-space:nowrap;flex-wrap:wrap}
+section{margin-top:40px}
+h2{font-size:24px;letter-spacing:-.02em;margin:0 0 4px}
+.lead{color:var(--mute);margin:0 0 14px;font-size:15px}
+#map{height:clamp(320px,55vh,520px);border-radius:20px;overflow:hidden;background:var(--panel);display:grid;place-items:center;color:var(--mute);text-align:center;padding:0}
+.rc{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.rc input[type=range]{flex:1;min-width:160px;height:44px;padding:0;border:0;background:none;accent-color:var(--green)}
+.rc output{font-variant-numeric:tabular-nums;min-width:7em}
+footer{margin:48px 0 32px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+footer a{color:inherit}
+.leaflet-container{font:inherit;background:var(--panel)}
+@media(max-width:680px){
+.row,.drow{grid-template-columns:48px repeat(var(--n),minmax(0,1fr));gap:6px}
+.cell{grid-template-columns:22px auto;gap:2px 6px;padding:6px}
+.cell svg{width:22px;height:22px}
+.cell .tp{font-size:16px}
+.cell .w,.cell .r{grid-column:1/-1;text-align:left}
+.dcell{grid-template-columns:22px 1fr 1fr;padding:6px;gap:4px 6px}
+.dcell svg{width:22px;height:22px}
+.dcell .bar{display:none}
+.dcell .lo{text-align:left}
+.dmeta{grid-column:1/-1;gap:8px}
+input{width:150px}
+.hero{min-height:360px;padding-bottom:150px}
+}
+@media(prefers-reduced-motion:no-preference){.list,.dlist{animation:in .35s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-sun" viewBox="0 0 32 32"><circle cx="16" cy="16" r="6" fill="#f5b72f"/><g stroke="#f5b72f" stroke-width="2" stroke-linecap="round"><path d="M16 3v4M16 25v4M3 16h4M25 16h4M6.8 6.8l2.8 2.8M22.4 22.4l2.8 2.8M6.8 25.2l2.8-2.8M22.4 9.6l2.8-2.8"/></g></symbol>
+<symbol id="i-moon" viewBox="0 0 32 32"><path d="M20 5a11 11 0 1 0 7 17A9 9 0 0 1 20 5z" fill="#9fb4d6"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 32 32"><path d="M9 25h15a6 6 0 0 0 .6-12A8 8 0 0 0 9.2 15 5 5 0 0 0 9 25z" fill="#b8c2cb"/></symbol>
+<symbol id="i-partly" viewBox="0 0 32 32"><circle cx="11" cy="11" r="5" fill="#f5b72f"/><g stroke="#f5b72f" stroke-width="2" stroke-linecap="round"><path d="M11 2v2.5M2 11h2.5M4.6 4.6l1.8 1.8M17.4 4.6l-1.8 1.8"/></g><path d="M11 27h13a5.5 5.5 0 0 0 .5-11A7 7 0 0 0 11.2 18 4.5 4.5 0 0 0 11 27z" fill="#c4cdd5"/></symbol>
+<symbol id="i-partlyn" viewBox="0 0 32 32"><path d="M13 3a8 8 0 1 0 5 13A6.5 6.5 0 0 1 13 3z" fill="#9fb4d6"/><path d="M11 28h13a5.5 5.5 0 0 0 .5-11A7 7 0 0 0 11.2 19 4.5 4.5 0 0 0 11 28z" fill="#c4cdd5"/></symbol>
+<symbol id="i-lrain" viewBox="0 0 32 32"><path d="M9 20h15a6 6 0 0 0 .6-12A8 8 0 0 0 9.2 10 5 5 0 0 0 9 20z" fill="#aab5bf"/><g stroke="#3d8bea" stroke-width="2" stroke-linecap="round"><path d="M12 24l-1 3M19 24l-1 3"/></g></symbol>
+<symbol id="i-rain" viewBox="0 0 32 32"><path d="M9 19h15a6 6 0 0 0 .6-12A8 8 0 0 0 9.2 9 5 5 0 0 0 9 19z" fill="#8f9ba6"/><g stroke="#2f7de0" stroke-width="2" stroke-linecap="round"><path d="M10 23l-1.5 4M16 23l-1.5 4M22 23l-1.5 4"/></g></symbol>
+<symbol id="i-snow" viewBox="0 0 32 32"><path d="M9 19h15a6 6 0 0 0 .6-12A8 8 0 0 0 9.2 9 5 5 0 0 0 9 19z" fill="#aab5bf"/><g fill="#7fb0e6"><circle cx="10" cy="24" r="1.6"/><circle cx="16" cy="27" r="1.6"/><circle cx="22" cy="24" r="1.6"/></g></symbol>
+<symbol id="i-sleet" viewBox="0 0 32 32"><path d="M9 19h15a6 6 0 0 0 .6-12A8 8 0 0 0 9.2 9 5 5 0 0 0 9 19z" fill="#9aa6b1"/><path d="M11 23l-1.5 4M21 23l-1.5 4" stroke="#2f7de0" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="26" r="1.6" fill="#7fb0e6"/></symbol>
+<symbol id="i-thunder" viewBox="0 0 32 32"><path d="M9 18h15a6 6 0 0 0 .6-12A8 8 0 0 0 9.2 8 5 5 0 0 0 9 18z" fill="#7f8a95"/><path d="M17 19l-4 6h4l-2 5 6-8h-4l2-3z" fill="#f5b72f"/></symbol>
+<symbol id="i-fog" viewBox="0 0 32 32"><g stroke="#aab5bf" stroke-width="2.4" stroke-linecap="round"><path d="M6 11h20M4 16h22M7 21h20M9 26h14"/></g></symbol>
+<symbol id="tree" viewBox="0 0 40 60"><rect x="18" y="38" width="4" height="20" rx="1" fill="#5b4632"/><ellipse cx="20" cy="26" rx="15" ry="20" fill="#2e6a3d"/><ellipse cx="15" cy="21" rx="7" ry="11" fill="#fff" opacity=".12"/></symbol>
+</defs>
+</svg>
+
+<div class="wrap">
+<nav>
+  <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="var(--green)"/><path d="M13 7v18" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M13 7l9 3.5-9 3.5z" fill="#fff"/><ellipse cx="16" cy="25" rx="6" ry="1.6" fill="#fff" opacity=".5"/></svg>Golfsää</div>
+  <div class="place">
+    <select id="preset" aria-label="Paikkakunta"></select>
+    <form id="sf"><input id="q" type="search" placeholder="Hae paikkaa" aria-label="Hae paikkaa" autocomplete="off"></form>
+    <button id="geo" type="button" title="Käytä omaa sijaintia">Oma sijainti</button>
+    <div class="results" id="res"></div>
+  </div>
+</nav>
+
+<header class="hero" id="hero" data-sky="cloudy">
+  <svg viewBox="0 0 1200 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--s1)"/><stop offset="1" style="stop-color:var(--s2)"/></linearGradient></defs>
+    <rect width="1200" height="360" fill="url(#sky)"/>
+    <path d="M0 230 C200 190 380 200 560 215 S900 180 1200 205 V360 H0Z" fill="var(--h1)"/>
+    <g><use href="#tree" x="40" y="150" width="44" height="66"/><use href="#tree" x="92" y="166" width="34" height="51"/><use href="#tree" x="130" y="158" width="40" height="60"/><use href="#tree" x="610" y="168" width="36" height="54"/><use href="#tree" x="648" y="160" width="42" height="63"/><use href="#tree" x="1110" y="146" width="46" height="69"/><use href="#tree" x="1158" y="160" width="36" height="54"/></g>
+    <path d="M0 270 C260 235 520 250 760 245 S1050 230 1200 250 V360 H0Z" fill="var(--h2)"/>
+    <path d="M360 360 C470 310 640 280 820 262 C900 255 980 258 1040 262 C930 285 760 315 640 360Z" fill="var(--fw)"/>
+    <ellipse cx="985" cy="262" rx="62" ry="12" fill="var(--fw)"/><ellipse cx="985" cy="260" rx="50" ry="8" fill="#fff" opacity=".18"/>
+    <ellipse cx="880" cy="290" rx="34" ry="7" fill="#efe2bf"/><ellipse cx="880" cy="288" rx="26" ry="4" fill="#fff" opacity=".35"/>
+    <path d="M992 262V196" stroke="#f4f4f4" stroke-width="2.4"/><path d="M992 196l24 8-24 8z" fill="#e5483f"/>
+    <ellipse cx="992" cy="263" rx="5" ry="1.6" fill="#1b2a1f" opacity=".5"/>
+    <path d="M0 330 C220 305 420 318 620 330 S980 320 1200 312 V360 H0Z" fill="var(--h3)"/>
+  </svg>
+  <div>
+    <h1 id="pname">Helsinki</h1>
+    <p class="sub" id="psub">Ladataan ennusteita…</p>
+  </div>
+</header>
+<div class="now" id="now"></div>
+<div id="banner"></div>
+
+<div class="tabs" role="tablist">
+  <button role="tab" data-v="hours" aria-selected="true">Seuraavat 24 h</button>
+  <button role="tab" data-v="day" aria-selected="false">Päivä tunneittain</button>
+  <button role="tab" data-v="week" aria-selected="false">10 päivää</button>
+</div>
+<div id="days" class="days" hidden></div>
+<div class="legend" id="legend"></div>
+<div class="fig" id="figw"><svg id="fig"></svg></div>
+<div id="view"></div>
+
+<section>
+  <h2>Sadetutka</h2>
+  <p class="lead">Kahden viime tunnin sadealueet kymmenen minuutin välein. Paina toista nähdäksesi, mihin suuntaan sade liikkuu.</p>
+  <div id="map">Ladataan karttaa…</div>
+  <div class="rc"><button id="play" type="button">Toista</button><input id="rt" type="range" min="0" max="0" value="0" aria-label="Tutkakuvan aika"><output id="rto">–</output></div>
+</section>
+
+<footer>
+  Ennusteet: <a href="https://www.ilmatieteenlaitos.fi/avoin-data">Ilmatieteenlaitoksen avoin data</a> (CC BY 4.0) ja <a href="https://www.yr.no">Yr</a> / <a href="https://api.met.no">MET Norway</a> (CC BY 4.0). Sadetutka: <a href="https://www.rainviewer.com">RainViewer</a>. Kartta © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-tekijät, © <a href="https://carto.com/attributions">CARTO</a>. Paikkahaku: <a href="https://open-meteo.com">Open-Meteo</a>. Foreca lisätään, kun maksullinen rajapinta on käytössä.
+</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const PRESETS=[["Helsinki",60.1699,24.9384],["Espoo",60.2055,24.6559],["Vantaa",60.2934,25.0378],["Hyvinkää",60.6305,24.8597],["Hämeenlinna",60.9959,24.4643],["Lahti",60.9827,25.6612],["Vierumäki",61.115,26.02],["Kotka",60.4664,26.9458],["Hanko",59.8236,22.9681],["Turku",60.4518,22.2666],["Pori",61.4851,21.7974],["Tampere",61.4978,23.761],["Lappeenranta",61.0587,28.1887],["Mikkeli",61.6886,27.2723],["Jyväskylä",62.2426,25.7473],["Kuopio",62.8924,27.677],["Joensuu",62.601,29.7636],["Seinäjoki",62.7903,22.8403],["Vaasa",63.0951,21.6165],["Oulu",65.0121,25.4651],["Rovaniemi",66.5039,25.7294]];
+const SRC=[{id:"fmi",name:"Ilmatieteenlaitos",c:"var(--fmi)"},{id:"yr",name:"Yr",c:"var(--yr)"}];
+const FORECA={id:"fc",name:"Foreca",c:"var(--fc)"};
+const TZ="Europe/Helsinki";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const fmtP=new Intl.DateTimeFormat("fi-FI",{timeZone:TZ,year:"numeric",month:"numeric",day:"numeric",hour:"numeric",hourCycle:"h23",weekday:"short"});
+const parts=d=>{const o={};for(const p of fmtP.formatToParts(d))o[p.type]=p.value;return{key:o.year+"-"+o.month.padStart(2,"0")+"-"+o.day.padStart(2,"0"),h:+o.hour,wd:o.weekday,dm:o.day+"."+o.month+"."}};
+const num=(v,d=0)=>v==null||isNaN(v)?"–":(v<0?"−":"")+Math.abs(v).toFixed(d).replace(".",",");
+const deg=v=>v==null||isNaN(v)?"–":num(Math.round(v)===0?0:Math.round(v))+"°";
+const arrow=dir=>dir==null?"":`<i style="transform:rotate(${Math.round(dir)+180}deg)" title="Tuuli suunnasta ${Math.round(dir)}°">↑</i>`;
+const icon=(cat,c)=>`<svg aria-label="${esc(LABEL[cat]||"")}"><use href="#i-${cat}"/></svg>`;
+const LABEL={sun:"Selkeää",moon:"Selkeää",partly:"Puolipilvistä",partlyn:"Puolipilvistä",cloud:"Pilvistä",lrain:"Heikkoa sadetta",rain:"Sadetta",snow:"Lunta",sleet:"Räntää",thunder:"Ukkosta",fog:"Sumua"};
+
+function isNight(d,lat,lon){const r=Math.PI/180,n=(d-Date.UTC(d.getUTCFullYear(),0,0))/864e5,de=-23.44*Math.cos(2*Math.PI/365*(n+10)),h=d.getUTCHours()+d.getUTCMinutes()/60,ha=(h+lon/15-12)*15;return Math.sin(lat*r)*Math.sin(de*r)+Math.cos(lat*r)*Math.cos(de*r)*Math.cos(ha*r)<-0.02}
+function fmiCat(s,night){if(s==null||isNaN(s))return null;s=Math.round(s);if(s===1)return night?"moon":"sun";if(s===2)return night?"partlyn":"partly";if(s===3)return"cloud";if(s===21||s===31)return"lrain";if(s===22||s===23||s===32||s===33)return"rain";if(s>=41&&s<=53)return"snow";if(s>=61&&s<=64)return"thunder";if(s>=71&&s<=83)return"sleet";if(s>=91)return"fog";return"cloud"}
+function yrCat(code){if(!code)return null;const n=code.includes("_night")||code.includes("polartwilight"),c=code.replace(/_(day|night|polartwilight)$/,"");if(c==="clearsky")return n?"moon":"sun";if(c==="fair"||c==="partlycloudy")return n?"partlyn":"partly";if(c==="cloudy")return"cloud";if(c==="fog")return"fog";if(c.includes("thunder"))return"thunder";if(c.includes("sleet"))return"sleet";if(c.includes("snow"))return"snow";if(c.includes("rain"))return c.includes("light")?"lrain":"rain";return"cloud"}
+function derive(h,night){if(h.rain>=.5)return h.temp<=0?"snow":"rain";if(h.rain>=.1)return h.temp<=0?"snow":"lrain";if(h.cloud==null)return"cloud";if(h.cloud<20)return night?"moon":"sun";if(h.cloud<70)return night?"partlyn":"partly";return"cloud"}
+
+async function getFMI(lat,lon){
+  const t0=new Date();t0.setUTCMinutes(0,0,0);const t1=new Date(+t0+10*864e5);
+  const tryP=async p=>{const u=`https://opendata.fmi.fi/wfs?service=WFS&version=2.0.0&request=getFeature&storedquery_id=fmi::forecast::edited::weather::scandinavia::point::simple&latlon=${lat.toFixed(4)},${lon.toFixed(4)}&parameters=${p}&timestep=60&starttime=${t0.toISOString()}&endtime=${t1.toISOString()}`;const r=await fetch(u);if(!r.ok)throw new Error("FMI "+r.status);const x=new DOMParser().parseFromString(await r.text(),"application/xml");const els=x.getElementsByTagNameNS("*","BsWfsElement");if(!els.length)throw new Error("FMI: ei dataa");return els};
+  let els;try{els=await tryP("Temperature,WindSpeedMS,WindGust,WindDirection,Precipitation1h,TotalCloudCover,WeatherSymbol3")}catch(e){els=await tryP("Temperature,WindSpeedMS,WindDirection,Precipitation1h,TotalCloudCover,WeatherSymbol3")}
+  const by={};const g=(el,n)=>el.getElementsByTagNameNS("*",n)[0]?.textContent;
+  for(const el of els){const t=g(el,"Time"),p=g(el,"ParameterName"),v=parseFloat(g(el,"ParameterValue"));(by[t]=by[t]||{t:new Date(t),span:1})[p]=isNaN(v)?null:v}
+  return Object.values(by).sort((a,b)=>a.t-b.t).map(o=>{const h={t:o.t,span:1,temp:o.Temperature,wind:o.WindSpeedMS,gust:o.WindGust??null,dir:o.WindDirection,rain:o.Precipitation1h,cloud:o.TotalCloudCover};const n=isNight(h.t,lat,lon);h.cat=fmiCat(o.WeatherSymbol3,n)||derive(h,n);return h}).filter(h=>h.temp!=null);
+}
+async function getYr(lat,lon){
+  const r=await fetch(`https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}`);if(!r.ok)throw new Error("Yr "+r.status);
+  const j=await r.json();
+  return j.properties.timeseries.map(e=>{const i=e.data.instant.details,n1=e.data.next_1_hours,n6=e.data.next_6_hours,n=n1||n6;return{t:new Date(e.time),span:n1?1:6,temp:i.air_temperature,wind:i.wind_speed,gust:i.wind_speed_of_gust??null,dir:i.wind_from_direction,cloud:i.cloud_area_fraction,rain:n?.details?.precipitation_amount??null,cat:yrCat(n?.summary?.symbol_code)||"cloud"}});
+}
+function demo(lat,lon,seed,bias){
+  let s=seed;const rnd=()=>(s=s*16807%2147483647)/2147483647;const out=[];const t0=new Date();t0.setUTCMinutes(0,0,0);
+  for(let k=0;k<240;k++){const t=new Date(+t0+k*36e5);if(seed===7&&k>60&&t.getUTCHours()%6)continue;const span=seed===7&&k>60?6:1;const hl=(t.getUTCHours()+2)%24;const day=k/24;
+    const temp=0.5+2.6*Math.sin((hl-8)/24*2*Math.PI)+2.5*Math.sin(day/2.1)+bias+(rnd()-.5)*.8;const wet=Math.max(0,Math.sin(day*1.3+1.1))**3;
+    const rain=wet>.62?+(wet*1.2*span*(.6+rnd()*.6)).toFixed(1):0;const cloud=Math.min(100,40+wet*80+rnd()*25);const h={t,span,temp,wind:3+3*Math.abs(Math.sin(day+.4))+rnd()*1.5+bias*.4,dir:200+60*Math.sin(day),cloud,rain};h.gust=h.wind*1.6+rnd();h.cat=derive({...h,rain:rain/span},isNight(t,lat,lon));out.push(h)}
+  return out;
+}
+
+let loc=store.get("gs-loc")||{name:"Helsinki",lat:60.1699,lon:24.9384};
+let view=store.get("gs-view")||"hours",day=null,data={},isDemo=false;
+
+$("#preset").innerHTML=`<option value="">Valitse paikka</option>`+PRESETS.map((p,i)=>`<option value="${i}">${esc(p[0])}</option>`).join("");
+const syncPreset=()=>{const i=PRESETS.findIndex(p=>p[0]===loc.name);$("#preset").value=i<0?"":String(i)};
+
+async function load(){
+  syncPreset();$("#pname").textContent=loc.name;$("#psub").textContent="Ladataan ennusteita…";
+  const [a,b]=await Promise.allSettled([getFMI(loc.lat,loc.lon),getYr(loc.lat,loc.lon)]);
+  data={fmi:a.status==="fulfilled"?a.value:null,yr:b.status==="fulfilled"?b.value:null};
+  const errs={fmi:a.reason?.message,yr:b.reason?.message};
+  isDemo=!data.fmi&&!data.yr;
+  if(isDemo){data={fmi:demo(loc.lat,loc.lon,3,0),yr:demo(loc.lat,loc.lon,7,-.7)};$("#banner").innerHTML=`<p class="banner">Esikatselu esimerkkidatalla: tämä näkymä ei saa yhteyttä sääpalveluihin. Kun sivu on omassa osoitteessaan verkossa, luvut tulevat suoraan Ilmatieteenlaitokselta ja Yr:stä.</p>`}
+  else $("#banner").innerHTML=(errs.fmi||errs.yr)?`<p class="banner">Osa lähteistä ei vastannut: ${esc([errs.fmi&&"Ilmatieteenlaitos",errs.yr&&"Yr"].filter(Boolean).join(", "))}. Yritä hetken päästä uudelleen.</p>`:"";
+  const p=parts(new Date());$("#psub").textContent=`${p.wd} ${p.dm} klo ${p.h}`+(isDemo?" · esimerkkidata":"");
+  renderNow();renderTabs();radarCenter();
+}
+
+const at=(list,t)=>list?.find(h=>Math.abs(h.t-t)<30*6e4);
+const nearest=(list,t)=>list?.reduce((b,h)=>!b||Math.abs(h.t-t)<Math.abs(b.t-t)?h:b,null);
+function renderNow(){
+  const now=new Date();const n1=nearest(data.fmi,now),n2=nearest(data.yr,now);const ref=n1||n2;
+  const hero=$("#hero");hero.dataset.sky=!ref?"cloudy":["sun","moon","partly","partlyn"].includes(ref.cat)?"clear":["cloud","fog"].includes(ref.cat)?"cloudy":"wet";
+  const m=now.getMonth();hero.dataset.season=(m>=10||m<=2)&&ref&&ref.temp<=1?"winter":"";
+  const card=(s,h)=>h?`<div class="nc" style="--c:${s.c}"><h3><span class="dot"></span>${s.name}</h3><div class="big">${icon(h.cat)}${deg(h.temp)}</div><ul><li>${LABEL[h.cat]||""}</li><li>Tuuli <b>${num(h.wind)}</b>${h.gust!=null?` (puuskat ${num(h.gust)})`:""} m/s</li><li>Sade <b>${num(h.rain,1)}</b> mm/h</li></ul></div>`:`<div class="nc off" style="--c:${s.c}"><h3><span class="dot"></span>${s.name}</h3><p>Ei tietoja juuri nyt.</p></div>`;
+  $("#now").innerHTML=card(SRC[0],n1)+card(SRC[1],n2)+`<div class="nc off" style="--c:var(--fc)"><h3><span class="dot"></span>Foreca</h3><p>Paikka valmiina kolmannelle lähteelle. Forecan data vaatii maksullisen rajapinnan.</p></div>`;
+}
+
+function hoursFor(){
+  const now=new Date();now.setMinutes(0,0,0);
+  if(view==="hours"){const end=+now+24*36e5;return{from:+now,to:end}}
+  const list=data.fmi||data.yr;const hs=list.filter(h=>parts(h.t).key===day);
+  return{from:hs.length?Math.max(+hs[0].t,+now):+now,to:hs.length?+hs[hs.length-1].t:+now,day};
+}
+function dayKeys(){const k=new Set();for(const s of SRC)for(const h of data[s.id]||[])k.add(parts(h.t).key);return[...k].sort().slice(0,10)}
+
+function renderTabs(){
+  for(const b of document.querySelectorAll(".tabs button"))b.setAttribute("aria-selected",b.dataset.v===view);
+  const keys=dayKeys();if(!day||!keys.includes(day))day=keys[0];
+  const ds=$("#days");ds.hidden=view!=="day";
+  ds.innerHTML=keys.map((k,i)=>{const d=new Date(k+"T12:00:00Z"),p=parts(d);return`<button type="button" data-k="${k}" aria-pressed="${k===day}">${i===0?"Tänään":i===1?"Huomenna":esc(p.wd)}<small>${esc(p.dm)}</small></button>`}).join("");
+  $("#legend").innerHTML=SRC.map(s=>`<span><span class="dot" style="--c:${s.c}"></span>${s.name}</span>`).join("")+(view==="week"?"":`<span>Viiva: lämpötila · palkki: sade mm/h</span>`);
+  $("#figw").hidden=view==="week";
+  if(view==="week")renderWeek();else renderHours();
+}
+
+function renderHours(){
+  const{from,to}=hoursFor();
+  const times=[...new Set(SRC.flatMap(s=>(data[s.id]||[]).filter(h=>+h.t>=from&&+h.t<=to).map(h=>+h.t)))].sort((a,b)=>a-b);
+  const n=SRC.length;
+  const head=`<div class="row head" style="--n:${n}"><div>Klo</div>${SRC.map(s=>`<div><span class="dot" style="--c:${s.c}"></span>${s.name}</div>`).join("")}</div>`;
+  const rows=times.map(t=>{const p=parts(new Date(t));return`<div class="row" style="--n:${n}"><div class="t">${String(p.h).padStart(2,"0")}<small>${view==="hours"&&p.h===0?esc(p.wd):""}</small></div>${SRC.map(s=>{const h=at(data[s.id],t);if(!h)return`<div class="cell na" style="--c:${s.c}">${data[s.id]?"ei tuntiarvoa":"ei dataa"}</div>`;const r=h.rain||0;return`<div class="cell" style="--c:${s.c}">${icon(h.cat)}<span class="tp">${deg(h.temp)}</span><span class="w">${arrow(h.dir)}${num(h.wind)}${h.gust!=null?`<span style="color:var(--mute)">(${num(h.gust)})</span>`:""} m/s</span><span class="r ${r?"":"z"}">${r?num(r,1)+(h.span>1?" mm/6 h":" mm"):"0"}</span></div>`}).join("")}</div>`}).join("");
+  $("#view").innerHTML=`<div class="list">${head}${rows||`<p class="lead" style="padding:16px 0">Tälle ajalle ei ole tuntiennustetta.</p>`}</div>`;
+  chart.from=from;chart.to=to;drawChart();
+}
+
+const chart={from:0,to:0};
+function drawChart(){
+  const s=$("#fig"),W=s.clientWidth,H=s.clientHeight;if(!W||view==="week")return;
+  const{from,to}=chart;if(to<=from){s.innerHTML="";return}
+  const L=34,R=12,T=14,B=24,pts=SRC.map(src=>({src,h:(data[src.id]||[]).filter(h=>+h.t>=from&&+h.t<=to)}));
+  const temps=pts.flatMap(p=>p.h.map(h=>h.temp));if(!temps.length){s.innerHTML="";return}
+  let lo=Math.floor(Math.min(...temps))-1,hi=Math.ceil(Math.max(...temps))+1;if(hi-lo<6){const m=(hi+lo)/2;lo=Math.floor(m-3);hi=Math.ceil(m+3)}
+  const rmax=Math.max(2,...pts.flatMap(p=>p.h.map(h=>(h.rain||0)/h.span)));
+  const x=t=>L+(t-from)/(to-from)*(W-L-R),y=v=>T+(hi-v)/(hi-lo)*(H-T-B),ry=v=>v/rmax*(H-T-B)*.45;
+  const step=Math.max(1,Math.ceil((hi-lo)/4));let g="";
+  for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${num(v)}°</text>`;
+  const hrs=(to-from)/36e5,every=W<520?(hrs>18?6:3):(hrs>18?3:2);
+  for(let t=from;t<=to;t+=36e5){const p=parts(new Date(t));if(p.h%every===0)g+=`<text x="${x(t)}" y="${H-6}" text-anchor="middle">${p.h}</text>`}
+  const bw=Math.max(2,Math.min(8,(W-L-R)/hrs/3));
+  pts.forEach((p,i)=>{for(const h of p.h){const r=(h.rain||0)/h.span;if(r>0)g+=`<rect x="${x(+h.t)+(i?1:-bw-1)}" y="${H-B-ry(r)}" width="${bw}" height="${ry(r)}" rx="1.5" fill="${p.src.c}" opacity=".45"/>`}});
+  pts.forEach(p=>{if(p.h.length<2)return;g+=`<polyline fill="none" stroke="${p.src.c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${p.h.map(h=>x(+h.t).toFixed(1)+","+y(h.temp).toFixed(1)).join(" ")}"/>`});
+  s.innerHTML=g;
+}
+const ro=new ResizeObserver(drawChart);ro.observe($("#fig"));
+
+function agg(list,key){
+  const hs=(list||[]).filter(h=>parts(h.t).key===key);if(!hs.length)return null;
+  const t=hs.map(h=>h.temp),mid=hs.reduce((b,h)=>Math.abs(parts(h.t).h-13)<Math.abs(parts(b.t).h-13)?h:b);
+  const g=hs.map(h=>h.gust).filter(v=>v!=null);
+  return{lo:Math.min(...t),hi:Math.max(...t),rain:hs.reduce((a,h)=>a+(h.rain||0),0),wind:Math.max(...hs.map(h=>h.wind||0)),gust:g.length?Math.max(...g):null,cat:mid.cat,partial:hs.length<4&&hs[0].span===1};
+}
+function renderWeek(){
+  const keys=dayKeys(),n=SRC.length;const A=keys.map(k=>SRC.map(s=>agg(data[s.id],k)));
+  const all=A.flat().filter(Boolean);const gl=Math.min(...all.map(a=>a.lo)),gh=Math.max(...all.map(a=>a.hi)),sp=Math.max(1,gh-gl);
+  const head=`<div class="drow head row" style="--n:${n}"><div>Päivä</div>${SRC.map(s=>`<div><span class="dot" style="--c:${s.c}"></span>${s.name}</div>`).join("")}</div>`;
+  $("#view").innerHTML=`<div class="dlist list">${head}${keys.map((k,i)=>{const p=parts(new Date(k+"T12:00:00Z"));return`<div class="drow" style="--n:${n}"><div class="t">${i===0?"Tänään":esc(p.wd)}<small>${esc(p.dm)}</small></div>${A[i].map((a,j)=>a?`<div class="dcell" style="--c:${SRC[j].c}">${icon(a.cat)}<span class="lo">${deg(a.lo)}</span><span class="bar"><b style="left:${(a.lo-gl)/sp*100}%;right:${100-(a.hi-gl)/sp*100}%"></b></span><span class="hi">${deg(a.hi)}</span><span class="dmeta"><span>Sade ${num(a.rain,1)} mm</span><span>Tuuli ${num(a.wind)}${a.gust!=null?"–"+num(a.gust):""} m/s</span></span></div>`:`<div class="cell na">ei dataa</div>`).join("")}</div>`}).join("")}</div>`;
+}
+
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;view=b.dataset.v;store.set("gs-view",view);renderTabs()});
+$("#days").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;day=b.dataset.k;renderTabs()});
+const setLoc=l=>{loc=l;store.set("gs-loc",l);day=null;load()};
+$("#preset").addEventListener("change",e=>{const p=PRESETS[+e.target.value];if(p)setLoc({name:p[0],lat:p[1],lon:p[2]})});
+$("#sf").addEventListener("submit",async e=>{e.preventDefault();const q=$("#q").value.trim(),res=$("#res");if(!q)return;res.classList.add("on");res.innerHTML=`<p class="lead" style="padding:10px 12px;margin:0">Haetaan…</p>`;
+  try{const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=fi&format=json`);const j=await r.json();const L=j.results||[];
+    res.innerHTML=L.length?L.map((p,i)=>`<button type="button" data-i="${i}">${esc(p.name)}<small>${esc([p.admin1,p.country].filter(Boolean).join(", "))}</small></button>`).join(""):`<p class="lead" style="padding:10px 12px;margin:0">Ei osumia.</p>`;
+    res.onclick=ev=>{const b=ev.target.closest("button");if(!b)return;const p=L[+b.dataset.i];res.classList.remove("on");$("#q").value="";setLoc({name:p.name,lat:p.latitude,lon:p.longitude})}}
+  catch(err){res.innerHTML=`<p class="lead" style="padding:10px 12px;margin:0">Haku ei onnistu tässä näkymässä. Valitse paikka listasta.</p>`}});
+document.addEventListener("click",e=>{if(!e.target.closest(".place"))$("#res").classList.remove("on")});
+$("#geo").addEventListener("click",()=>{if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(p=>setLoc({name:"Oma sijainti",lat:p.coords.latitude,lon:p.coords.longitude}),()=>{$("#banner").innerHTML=`<p class="banner">Sijaintia ei saatu. Valitse paikka listasta tai hae nimellä.</p>`})});
+
+/* Sadetutka */
+let map=null,frames=[],layers=[],fi=0,timer=null,pin=null;
+async function radar(){
+  if(!window.L){$("#map").textContent="Karttaa ei voitu ladata.";return}
+  try{
+    const r=await fetch("https://api.rainviewer.com/public/weather-maps.json");const j=await r.json();
+    $("#map").textContent="";map=L.map("map",{zoomControl:true,attributionControl:true,maxZoom:10}).setView([loc.lat,loc.lon],7);
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",{attribution:"© OpenStreetMap, © CARTO",subdomains:"abcd",maxZoom:10}).addTo(map);
+    pin=L.circleMarker([loc.lat,loc.lon],{radius:7,color:"#fff",weight:2,fillColor:"#1b8748",fillOpacity:1}).addTo(map);
+    frames=(j.radar?.past||[]).concat(j.radar?.nowcast||[]);
+    layers=frames.map(f=>L.tileLayer(`${j.host}${f.path}/256/{z}/{x}/{y}/2/1_1.png`,{opacity:0,maxNativeZoom:7,maxZoom:10,attribution:"RainViewer"}).addTo(map));
+    $("#rt").max=String(Math.max(0,frames.length-1));show(frames.length-1);
+  }catch(e){$("#map").innerHTML=`<p style="padding:24px;max-width:36em">Sadetutka näkyy, kun sivu on omassa osoitteessaan verkossa. Tämä esikatselu ei voi ladata karttakuvia.</p>`}
+}
+function show(i){if(!frames.length)return;fi=i;layers.forEach((l,k)=>l.setOpacity(k===i?.7:0));$("#rt").value=String(i);const d=new Date(frames[i].time*1000),p=parts(d);$("#rto").textContent=`klo ${p.h}.${String(d.getMinutes()).padStart(2,"0")}`}
+$("#rt").addEventListener("input",e=>show(+e.target.value));
+$("#play").addEventListener("click",()=>{if(timer){clearInterval(timer);timer=null;$("#play").textContent="Toista";return}$("#play").textContent="Pysäytä";timer=setInterval(()=>show((fi+1)%Math.max(1,frames.length)),600)});
+function radarCenter(){if(map){map.setView([loc.lat,loc.lon],7);pin.setLatLng([loc.lat,loc.lon])}}
+
+load().then(radar);
+}
+</script>
+</body>
+</html>
