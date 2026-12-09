@@ -52,11 +52,13 @@ button:hover{background:color-mix(in srgb,var(--panel),var(--ink) 6%)}
 :root[data-theme=dark] .hero .sub,.hero.dark .sub{color:#b8c3bc}
 .now{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:12px;margin-top:-96px;position:relative;z-index:2;padding-inline:clamp(10px,2vw,24px)}
 .nc{background:var(--card);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:18px;padding:16px 18px;border:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center}
-.nd{background:var(--card);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:18px;padding:16px 22px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:150px}
+.nd{background:var(--card);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:18px;padding:16px 22px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:flex-start;gap:2px;min-width:150px}
+.nd h3{margin:0;font-size:14px;font-weight:600;line-height:1.5;color:var(--ink)}
+.nd b{margin-top:auto}
 .ndd{font-size:14px;line-height:1.3;color:var(--mute);font-weight:500}
 .nd b{font-size:44px;font-weight:300;letter-spacing:-.04em;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
 @media(max-width:900px){.now{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.now{grid-template-columns:1fr}.nd{flex-direction:row-reverse;justify-content:space-between;align-items:center}.nd b{font-size:34px}.ndd{text-align:right}}
+@media(max-width:560px){.now{grid-template-columns:1fr}.nd{display:grid;grid-template-columns:1fr auto;align-items:center}.nd h3{grid-column:1}.ndd{grid-column:1}.nd b{grid-column:2;grid-row:1/3;font-size:34px;margin:0}}
 .nc h3{grid-column:1/-1;margin:0;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
 .nt2{margin-left:auto;font-weight:500;color:var(--mute);font-size:13px}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
@@ -355,7 +357,7 @@ async function load(){
 
 const at=(list,t)=>list?.find(h=>Math.abs(h.t-t)<30*6e4);
 const nearest=(list,t)=>list?.reduce((b,h)=>!b||Math.abs(h.t-t)<Math.abs(b.t-t)?h:b,null);
-function tick(){const el=$("#nd");if(!el)return;const d=new Date(),wd=new Intl.DateTimeFormat("fi-FI",{timeZone:TZ,weekday:"long"}).format(d),p=parts(d);const dm=new Intl.DateTimeFormat("fi-FI",{timeZone:TZ,day:"numeric",month:"long"}).format(d);el.innerHTML=`<span class="ndd">${esc(wd[0].toUpperCase()+wd.slice(1))}<br>${esc(dm)}</span><b>${hm(d)}</b>`}
+function tick(){const el=$("#nd");if(!el)return;const d=new Date(),wd=new Intl.DateTimeFormat("fi-FI",{timeZone:TZ,weekday:"long"}).format(d),p=parts(d);const dm=new Intl.DateTimeFormat("fi-FI",{timeZone:TZ,day:"numeric",month:"long"}).format(d);el.innerHTML=`<h3>${esc(wd[0].toUpperCase()+wd.slice(1))}</h3><span class="ndd">${esc(dm)}</span><b>${hm(d)}</b>`}
 setInterval(tick,30000);
 function renderNow(){
   const now=new Date();const n1=nearest(data.fmi,now),n2=nearest(data.yr,now),n3=nearest(data.ec,now);const ref=n1||n2||n3;
