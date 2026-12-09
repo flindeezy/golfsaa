@@ -53,6 +53,7 @@ button:hover{background:color-mix(in srgb,var(--panel),var(--ink) 6%)}
 .now{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin-top:-96px;position:relative;z-index:2;padding-inline:clamp(10px,2vw,24px)}
 .nc{background:var(--card);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:18px;padding:16px 18px;border:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center}
 .nc h3{grid-column:1/-1;margin:0;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+.nt2{margin-left:auto;font-weight:500;color:var(--mute);font-size:13px}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
 .nc .big{font-size:46px;font-weight:600;letter-spacing:-.03em;line-height:1;display:flex;align-items:center;gap:8px}
 .nc .big svg{width:40px;height:40px}
@@ -86,6 +87,7 @@ button:hover{background:color-mix(in srgb,var(--panel),var(--ink) 6%)}
 #fig .gu{fill:var(--mute);font-weight:400}
 .tcd{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:12px;align-items:stretch;margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}
 .tdt{font-size:14px;color:var(--mute)}
+.tch{grid-column:1/-1;margin:0;font-size:14px;color:var(--mute)}
 .tdt b{display:block;font-size:26px;color:var(--ink);letter-spacing:-.02em}
 .tds{display:grid;grid-template-columns:30px auto;gap:2px 10px;align-items:center;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--c) 7%,transparent);font-size:14px}
 .tds svg{width:30px;height:30px;grid-row:2/4}
@@ -109,8 +111,10 @@ button:hover{background:color-mix(in srgb,var(--panel),var(--ink) 6%)}
 .t.dl{background:linear-gradient(90deg,color-mix(in srgb,#f5b72f 28%,transparent),transparent);border-radius:10px;padding:8px 6px}
 .t.nt{background:linear-gradient(90deg,color-mix(in srgb,var(--ink) 8%,transparent),transparent);border-radius:10px;padding:8px 6px}
 .htop{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
-.ctop{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:28px 0 14px}
+.ctop{margin:28px 0 10px}
 .ctop .tabs{margin:0}
+.chead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:10px}
+.chead .legend{margin:0;line-height:20px}
 .sunarc{display:flex;align-items:flex-end;gap:10px;flex:none;color:var(--ink)}
 .sunarc .sr{font-weight:600;font-size:16px;font-variant-numeric:tabular-nums;line-height:1.2}
 .sunarc .sr small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
@@ -227,11 +231,11 @@ input{width:150px}
   <button role="tab" data-v="hours" aria-selected="true">Seuraavat 24 h</button>
   <button role="tab" data-v="day" aria-selected="false">Päivä tunneittain</button>
   <button role="tab" data-v="week" aria-selected="false">10 päivää</button>
-</div><div class="sunarc" id="sunarc" aria-label="Päivänvalo"></div></div>
+</div></div>
 <div id="days" class="days" hidden></div>
-<div class="legend" id="legend"></div>
+<div class="chead"><div class="legend" id="legend"></div><div class="sunarc" id="sunarc" aria-label="Päivänvalo"></div></div>
 <div class="tchart" id="figw">
-  <div class="tctop"><span class="tcl">Symbolit ja tuuli:</span><span class="seg" id="srcsel"></span><span class="tcl" style="margin-left:auto">Aika-askel</span><span class="seg" id="stepsel"><button type="button" data-s="1">1 h</button><button type="button" data-s="3">3 h</button><button type="button" data-s="6">6 h</button></span></div>
+  <div class="tctop"><span class="tcl">Symbolit ja tuuli:</span><span class="seg" id="srcsel"></span></div>
   <div class="tcg"><svg id="axl" width="34" height="300"></svg><div class="tcs" id="tcs" tabindex="0" aria-label="Tuntigraafi, nuolinäppäimet valitsevat tunnin"><svg id="fig"></svg></div><svg id="axr" width="30" height="300"></svg></div>
   <div class="tcd" id="tcd"></div>
 </div>
@@ -327,7 +331,7 @@ async function load(){
   isDemo=!data.fmi&&!data.yr&&!data.ec;
   if(isDemo){data={fmi:demo(loc.lat,loc.lon,3,0),yr:demo(loc.lat,loc.lon,7,-.7),ec:demo(loc.lat,loc.lon,11,.5)};$("#banner").innerHTML=`<p class="banner">Esikatselu esimerkkidatalla: tämä näkymä ei saa yhteyttä sääpalveluihin. Kun sivu on omassa osoitteessaan verkossa, luvut tulevat suoraan Ilmatieteenlaitokselta, Yr:stä ja ECMWF:ltä.</p>`}
   else $("#banner").innerHTML=(errs.fmi||errs.yr||errs.ec)?`<p class="banner">Osa lähteistä ei vastannut: ${esc([errs.fmi&&"Ilmatieteenlaitos",errs.yr&&"Yr",errs.ec&&"ECMWF"].filter(Boolean).join(", "))}. Yritä hetken päästä uudelleen.</p>`:"";
-  const p=parts(new Date());$("#psub").textContent=`${p.wd} ${p.dm} klo ${p.h}`+(isDemo?" · esimerkkidata":"");
+  const nd=new Date();$("#psub").textContent=`Sää nyt: ${new Intl.DateTimeFormat("fi-FI",{timeZone:TZ,weekday:"long",day:"numeric",month:"numeric"}).format(nd)} klo ${hm(nd)}`+(isDemo?" · esimerkkidata":"");
   renderNow();renderTabs();radarCenter();
 }
 
@@ -337,13 +341,13 @@ function renderNow(){
   const now=new Date();const n1=nearest(data.fmi,now),n2=nearest(data.yr,now),n3=nearest(data.ec,now);const ref=n1||n2||n3;
   const hero=$("#hero");hero.dataset.sky=!ref?"cloudy":["sun","moon","partly","partlyn"].includes(ref.cat)?"clear":["cloud","fog"].includes(ref.cat)?"cloudy":"wet";
   const m=now.getMonth();hero.dataset.season=(m>=10||m<=2)&&ref&&ref.temp<=1?"winter":"";
-  const card=(s,h)=>h?`<div class="nc" style="--c:${s.c}"><h3><span class="dot"></span>${s.name}</h3><div class="big">${icon(h.cat)}${deg(h.temp)}</div><ul><li>${LABEL[h.cat]||""}</li><li>Tuuli <b>${num(h.wind)}</b>${h.gust!=null?` (puuskat ${num(h.gust)})`:""} m/s</li><li>Sade <b>${num(h.rain,1)}</b> mm/h</li></ul></div>`:`<div class="nc off" style="--c:${s.c}"><h3><span class="dot"></span>${s.name}</h3><p>Ei tietoja juuri nyt.</p></div>`;
+  const card=(s,h)=>h?`<div class="nc" style="--c:${s.c}"><h3><span class="dot"></span>${s.name}<span class="nt2">nyt klo ${hm(new Date())}</span></h3><div class="big">${icon(h.cat)}${deg(h.temp)}</div><ul><li>${LABEL[h.cat]||""}</li><li>Tuuli <b>${num(h.wind)}</b>${h.gust!=null?` (puuskat ${num(h.gust)})`:""} m/s</li><li>Sade <b>${num(h.rain,1)}</b> mm/h</li></ul></div>`:`<div class="nc off" style="--c:${s.c}"><h3><span class="dot"></span>${s.name}</h3><p>Ei tietoja juuri nyt.</p></div>`;
   $("#now").innerHTML=card(SRC[0],n1)+card(SRC[1],n2)+card(SRC[2],n3);
 }
 
 function hoursFor(){
   const now=new Date();now.setMinutes(0,0,0);
-  if(view==="hours"){const end=+now+24*36e5;return{from:+now,to:end}}
+  if(view==="hours"){const end=+now+23*36e5;return{from:+now,to:end}}
   const list=data.fmi||data.yr||data.ec;const hs=list.filter(h=>parts(h.t).key===day);
   return{from:hs.length?Math.max(+hs[0].t,+now):+now,to:hs.length?+hs[hs.length-1].t:+now,day};
 }
@@ -366,10 +370,10 @@ function renderHours(){
   const head=`<div class="row head" style="--n:${n}"><div>Klo</div>${SRC.map(s=>`<div><span class="dot" style="--c:${s.c}"></span>${s.name}</div>`).join("")}</div>`;
   const rows=times.map(t=>{const p=parts(new Date(t)),dl=!isNight(new Date(t),loc.lat,loc.lon);return`<div class="row" style="--n:${n}"><div class="t ${dl?"dl":"nt"}">${String(p.h).padStart(2,"0")}.00<small>${view==="hours"&&p.h===0?esc(p.wd):dl?"valoisaa":"pimeää"}</small></div>${SRC.map(s=>{const h=at(data[s.id],t);if(!h)return`<div class="cell na" style="--c:${s.c}">${data[s.id]?"ei tuntiarvoa":"ei dataa"}</div>`;const r=h.rain||0;return`<div class="cell" style="--c:${s.c}">${icon(h.cat)}<span class="tp">${deg(h.temp)}<small>Tuntuu ${deg(feels(h.temp,h.wind))}</small></span><span class="w">${arrow(h.dir)}<b>${num(h.wind)}</b>${h.gust!=null?`<span class="g">(${num(h.gust)})</span>`:""}</span><span class="r ${r?"":"z"}">${r?num(r,1)+(h.span>1?" mm/6 h":" mm"):"0 mm"}<small>${LABEL[h.cat]||""}</small></span></div>`}).join("")}</div>`}).join("");
   $("#view").innerHTML=`<div class="list">${head}${rows||`<p class="lead" style="padding:16px 0">Tälle ajalle ei ole tuntiennustetta.</p>`}</div>`;
-  chart.from=from;chart.to=to;chart.sel=0;$("#tcs").scrollLeft=0;drawChart();
+  chart.from=from;chart.to=to;chart.sel=-1;$("#tcs").scrollLeft=0;drawChart();
 }
 
-const chart={from:0,to:0,step:store.get("gs-step")||1,prim:store.get("gs-prim")||"fmi",sel:0,cols:[]};
+const chart={from:0,to:0,step:1,prim:store.get("gs-prim")||"fmi",sel:-1,cols:[]};
 const smooth=p=>{if(p.length<2)return"";let d=`M${p[0][0].toFixed(1)},${p[0][1].toFixed(1)}`;for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],e=p[i+2]||c;d+=` C${(b[0]+(c[0]-a[0])/6).toFixed(1)},${(b[1]+(c[1]-a[1])/6).toFixed(1)} ${(c[0]-(e[0]-b[0])/6).toFixed(1)},${(c[1]-(e[1]-b[1])/6).toFixed(1)} ${c[0].toFixed(1)},${c[1].toFixed(1)}`}return d};
 function colData(){
   const st=chart.step*36e5,cols=[];let t0=chart.from;if(chart.step>1){const p=parts(new Date(t0));t0+=((chart.step-p.h%chart.step)%chart.step)*36e5}
@@ -381,8 +385,8 @@ function colData(){
 function drawChart(){
   const s=$("#fig"),box=$("#tcs");if(view==="week"||!box.clientWidth)return;
   const cols=chart.cols=colData();if(!cols.length){s.innerHTML="";$("#tcd").innerHTML="";return}
-  chart.sel=Math.min(chart.sel,cols.length-1);
-  const CW=Math.max(46,box.clientWidth/cols.length),W=CW*cols.length,H=300,T0=86,T1=232,WY=258;s.setAttribute("width",W);s.setAttribute("height",H);s.style.width=W+"px";
+  if(chart.sel>=cols.length)chart.sel=-1;
+  const CW=Math.max(40,box.clientWidth/cols.length),W=CW*cols.length,H=300,T0=86,T1=232,WY=258;s.setAttribute("width",W);s.setAttribute("height",H);s.style.width=W+"px";
   const temps=cols.flatMap(c=>Object.values(c.v).map(v=>v.temp));let lo=Math.floor(Math.min(...temps))-1,hi=Math.ceil(Math.max(...temps))+1;if(hi-lo<8){const m=(hi+lo)/2;lo=Math.floor(m-4);hi=Math.ceil(m+4)}
   const rains=cols.flatMap(c=>Object.values(c.v).map(v=>v.rain||0));const rmax=Math.max(2,Math.ceil(Math.max(...rains)));
   const x=i=>i*CW+CW/2,y=v=>T0+(hi-v)/(hi-lo)*(T1-T0),ry=v=>v/rmax*(T1-T0);
@@ -397,17 +401,17 @@ function drawChart(){
   const n=SRC.length,bw=Math.max(3,Math.min(9,(CW-14)/n));
   cols.forEach((c,i)=>SRC.forEach((src,k)=>{const v=c.v[src.id];const r=v?.rain||0;if(r>=.05)g+=`<rect x="${x(i)+(k-(n-1)/2)*(bw+1)-bw/2}" y="${T1-ry(r)}" width="${bw}" height="${ry(r)}" rx="1.5" fill="${src.c}" opacity=".5"/>`}));
   SRC.forEach(src=>{const pts=cols.map((c,i)=>c.v[src.id]?[x(i),y(c.v[src.id].temp)]:null).filter(Boolean);g+=`<path d="${smooth(pts)}" fill="none" stroke="${src.c}" stroke-width="${src.id===chart.prim?3:2}" stroke-linecap="round" opacity="${src.id===chart.prim?1:.75}"/>`;
-    const sv=cols[chart.sel].v[src.id];if(sv)g+=`<circle cx="${x(chart.sel)}" cy="${y(sv.temp)}" r="5" fill="var(--bg)" stroke="${src.c}" stroke-width="2.5"/>`});
+    const sv=chart.sel>=0&&cols[chart.sel].v[src.id];if(sv)g+=`<circle cx="${x(chart.sel)}" cy="${y(sv.temp)}" r="5" fill="var(--bg)" stroke="${src.c}" stroke-width="2.5"/>`});
   cols.forEach((c,i)=>g+=`<rect x="${i*CW}" y="0" width="${CW}" height="${H}" fill="transparent" data-i="${i}" style="cursor:pointer"/>`);
   s.innerHTML=g;$("#axl").innerHTML=ax+`<text x="30" y="${T1+18}" text-anchor="end">°C</text>`;$("#axr").innerHTML=axr+`<text x="4" y="${T1+18}">mm</text>`;
+  if(chart.sel<0){$("#tcd").innerHTML=`<p class="tch">Napauta tuntia graafissa, niin näet sen tiedot kaikista malleista.</p>`;return}
   const c=cols[chart.sel],p=parts(new Date(c.t));
   $("#tcd").innerHTML=`<div class="tdt">${esc(p.wd)} ${esc(p.dm)}<b>klo ${String(p.h).padStart(2,"0")}.00</b></div>`+SRC.map(src=>{const v=c.v[src.id];return v?`<div class="tds" style="--c:${src.c}"><span class="tdn"><span class="dot"></span>${src.name}</span>${icon(v.cat)}<b>${deg(v.temp)}</b><span>Tuuli ${arrow(v.dir)}${num(v.wind)} m/s${v.gust!=null?`, puuskat ${num(v.gust)}`:""}</span><span>Sade ${num(v.rain||0,1)} mm${chart.step>1?` / ${chart.step} h`:""}</span></div>`:`<div class="tds" style="--c:${src.c}"><span class="tdn"><span class="dot"></span>${src.name}</span><span>ei arvoa tälle ajalle</span></div>`}).join("");
 }
-$("#fig").addEventListener("click",e=>{const i=e.target.dataset?.i;if(i!=null){chart.sel=+i;drawChart()}});
-$("#tcs").addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();chart.sel=Math.max(0,Math.min(chart.cols.length-1,chart.sel+(e.key==="ArrowRight"?1:-1)));drawChart()}});
-const segSync=()=>{for(const b of document.querySelectorAll("#stepsel button"))b.setAttribute("aria-pressed",+b.dataset.s===chart.step);for(const b of document.querySelectorAll("#srcsel button"))b.setAttribute("aria-pressed",b.dataset.s===chart.prim)};
+$("#fig").addEventListener("click",e=>{const i=e.target.dataset?.i;if(i!=null){chart.sel=chart.sel===+i?-1:+i;drawChart()}});
+$("#tcs").addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();chart.sel=Math.max(0,Math.min(chart.cols.length-1,(chart.sel<0?-1:chart.sel)+(e.key==="ArrowRight"?1:-1)));drawChart()}});
+const segSync=()=>{for(const b of document.querySelectorAll("#srcsel button"))b.setAttribute("aria-pressed",b.dataset.s===chart.prim)};
 $("#srcsel").innerHTML=SRC.map(s=>`<button type="button" data-s="${s.id}"><span class="dot" style="--c:${s.c}"></span>${s.name}</button>`).join("");
-$("#stepsel").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;chart.step=+b.dataset.s;chart.sel=0;store.set("gs-step",chart.step);segSync();drawChart()});
 $("#srcsel").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;chart.prim=b.dataset.s;store.set("gs-prim",chart.prim);segSync();drawChart()});
 segSync();
 const ro=new ResizeObserver(()=>drawChart());ro.observe($("#tcs"));
