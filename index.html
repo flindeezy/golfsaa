@@ -16,7 +16,7 @@
    COLOUR white or night ground, near-black ink, fairway green accent; blue = Ilmatieteenlaitos, orange = Yr
    TYPE system SF / Inter, weights doing the work
    LAYOUT scene band with place and now-cards, then tabs and the comparison list; radar map last */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0f0d);--ink:light-dark(#121513,#eef2ef);--mute:light-dark(#69716c,#98a19b);--line:light-dark(#e7eae8,#242a26);--panel:light-dark(#f4f6f5,#151a17);--card:light-dark(rgba(255,255,255,.92),rgba(21,26,23,.9));--green:light-dark(#1b8748,#3fcf76);--fmi:light-dark(#2a63df,#6e98ff);--yr:light-dark(#d65d27,#ff8d54);--ec:light-dark(#7b4bd1,#b28dff);--fc:light-dark(#9aa19d,#5f6762)}
+:root{color-scheme:light dark;--bg:light-dark(#f4f8f4,#0c0f0d);--ink:light-dark(#121513,#eef2ef);--mute:light-dark(#69716c,#98a19b);--line:light-dark(#dfe8e1,#242a26);--panel:light-dark(#e6efe8,#151a17);--card:light-dark(rgba(255,255,255,.92),rgba(21,26,23,.9));--green:light-dark(#1b8748,#3fcf76);--fmi:light-dark(#2a63df,#6e98ff);--yr:light-dark(#d65d27,#ff8d54);--ec:light-dark(#7b4bd1,#b28dff);--fc:light-dark(#9aa19d,#5f6762)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -210,6 +210,37 @@ input{width:150px}
 .gkm{align-self:stretch;display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:3px 8px;margin:4px 2px 0;padding-top:8px;border-top:1px solid var(--line);font-size:12px;color:var(--mute);text-align:left;font-variant-numeric:tabular-nums}.gkm b{color:var(--ink);font-weight:600;text-align:right}
 .gkx{align-self:stretch;display:flex;justify-content:space-between;margin:2px 2px 0;padding-top:7px;border-top:1px solid var(--line);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}.gkx span{display:flex;align-items:center;gap:4px}.gkx i{width:7px;height:7px;border-radius:50%;background:var(--mc)}
 .gkc.na{--gc:var(--mute)}.gkc.na .gkr b{font-size:15px;color:var(--mute)}
+
+/* weather backgrounds for the now-cards */
+.nc.wx{position:relative;overflow:hidden;isolation:isolate;border-color:rgba(255,255,255,.18);color:#fff;--ink:#fff;--mute:rgba(255,255,255,.78);background:var(--sky);box-shadow:0 8px 24px -14px rgba(0,0,0,.45)}
+.nc.wx::before,.nc.wx::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+.nc.wx .dot{box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+.wx-clear{--sky:linear-gradient(165deg,#2f7fd6 0%,#5fa7e6 55%,#9fd0f3 100%)}
+.wx-clear::before{background:radial-gradient(circle at 90% 8%,rgba(255,240,180,.9) 0 14px,rgba(255,222,130,.5) 30px,rgba(255,200,90,0) 130px)}
+.wx-partly{--sky:linear-gradient(165deg,#4a83c0 0%,#7ba7d1 60%,#b3cde3 100%)}
+.wx-partly::before{background:radial-gradient(circle at 86% 14%,rgba(255,230,150,.8) 0 16px,rgba(255,214,110,0) 80px)}
+.wx-partly::after,.wx-cloud::after,.wx-fog::after{background:radial-gradient(ellipse 90px 34px at 78% 30%,rgba(255,255,255,.38),transparent 70%),radial-gradient(ellipse 120px 40px at 60% 18%,rgba(255,255,255,.28),transparent 70%),radial-gradient(ellipse 150px 46px at 95% 90%,rgba(255,255,255,.22),transparent 70%)}
+.wx-cloud{--sky:linear-gradient(165deg,#6f7e8c 0%,#8f9ca8 60%,#b2bcc5 100%)}
+.wx-fog{--sky:linear-gradient(180deg,#8d979e 0%,#a9b1b6 60%,#c3c9cc 100%)}
+.wx-rain{--sky:linear-gradient(165deg,#3f4e5f 0%,#56677a 60%,#71828f 100%)}
+.wx-rain::before,.wx-storm::before{background:repeating-linear-gradient(105deg,rgba(255,255,255,0) 0 7px,rgba(190,215,255,.2) 7px 8px,rgba(255,255,255,0) 8px 15px);-webkit-mask:linear-gradient(180deg,transparent 0,#000 40%,#000 100%);mask:linear-gradient(180deg,transparent 0,#000 40%,#000 100%)}
+.wx-rain::after{background:radial-gradient(ellipse 160px 40px at 75% 0,rgba(255,255,255,.18),transparent 70%)}
+.wx-storm{--sky:linear-gradient(165deg,#272c3a 0%,#3e4558 60%,#575d70 100%)}
+.wx-snow{--sky:linear-gradient(165deg,#61758a 0%,#8597aa 60%,#aebccb 100%)}
+.wx-snow::before{background-image:radial-gradient(circle,rgba(255,255,255,.5) 1.2px,transparent 1.6px),radial-gradient(circle,rgba(255,255,255,.3) 1px,transparent 1.4px);background-size:26px 26px,17px 17px;background-position:0 0,9px 11px;-webkit-mask:linear-gradient(180deg,transparent 0,#000 45%);mask:linear-gradient(180deg,transparent 0,#000 45%)}
+/* night: darker skies, stars when clear */
+.wx-n.wx-clear,.wx-n.wx-partly{--sky:linear-gradient(165deg,#0a1330 0%,#17264d 60%,#2a3d6b 100%)}
+.wx-n.wx-clear::before,.wx-n.wx-partly::before{background-image:radial-gradient(circle,rgba(255,255,255,.9) .9px,transparent 1.4px),radial-gradient(circle,rgba(255,255,255,.55) .7px,transparent 1.2px);background-size:37px 31px,23px 19px;background-position:5px 3px,14px 9px;-webkit-mask:linear-gradient(180deg,#000 0,transparent 75%);mask:linear-gradient(180deg,#000 0,transparent 75%)}
+.wx-n.wx-partly::after{opacity:.5}
+.wx-n.wx-cloud,.wx-n.wx-fog{--sky:linear-gradient(165deg,#1b2230 0%,#2c3544 60%,#414b5a 100%)}
+.wx-n.wx-cloud::after,.wx-n.wx-fog::after{opacity:.35}
+.wx-n.wx-rain{--sky:linear-gradient(165deg,#141b27 0%,#232e3d 60%,#344354 100%)}
+.wx-n.wx-snow{--sky:linear-gradient(165deg,#1d2838 0%,#2f3d50 60%,#465668 100%)}
+/* date/time card in golf green */
+.nd{background:linear-gradient(160deg,#14703b 0%,#1f8f4d 60%,#3aa864 100%);border-color:rgba(255,255,255,.18);--ink:#fff;--mute:rgba(255,255,255,.78);color:#fff;box-shadow:0 8px 24px -14px rgba(0,0,0,.45)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .nd{background:linear-gradient(160deg,#0f3d24 0%,#16552f 60%,#1f6b3c 100%)}}
+:root[data-theme=dark] .nd{background:linear-gradient(160deg,#0f3d24 0%,#16552f 60%,#1f6b3c 100%)}
+.tchart{background:light-dark(#fff,transparent)}
 </style>
 </head>
 <body>
@@ -395,7 +426,8 @@ function renderNow(){
   const now=new Date();const n1=nearest(data.fmi,now),n2=nearest(data.yr,now),n3=nearest(data.ec,now);const ref=n1||n2||n3;
   const hero=$("#hero");hero.dataset.sky=!ref?"cloudy":["sun","moon","partly","partlyn"].includes(ref.cat)?"clear":["cloud","fog"].includes(ref.cat)?"cloudy":"wet";
   const m=now.getMonth();hero.dataset.season=(m>=10||m<=2)&&ref&&ref.temp<=1?"winter":"";
-  const card=(s,h)=>h?`<div class="nc" style="--c:${s.c}"><h3><span class="dot"></span>${s.name}</h3><div class="big">${icon(h.cat)}${deg(h.temp)}</div><ul><li>${LABEL[h.cat]||""}</li><li>Tuuli <b>${num(h.wind)}</b> m/s</li>${h.gust!=null?`<li>Puuskat <b>${num(h.gust)}</b> m/s</li>`:""}<li>Sade <b>${num(h.rain,1)}</b> mm/h</li></ul></div>`:`<div class="nc off" style="--c:${s.c}"><h3><span class="dot"></span>${s.name}</h3><p>Ei tietoja juuri nyt.</p></div>`;
+  const nt=isNight(now,loc.lat,loc.lon),wx=c=>{const k=c==="sun"||c==="moon"?"clear":c==="partly"||c==="partlyn"?"partly":c==="cloud"?"cloud":c==="fog"?"fog":c==="snow"?"snow":c==="thunder"?"storm":"rain";return`wx wx-${k}${nt?" wx-n":""}`};
+  const card=(s,h)=>h?`<div class="nc ${wx(h.cat)}" style="--c:${s.c}"><h3><span class="dot"></span>${s.name}</h3><div class="big">${icon(h.cat)}${deg(h.temp)}</div><ul><li>${LABEL[h.cat]||""}</li><li>Tuuli <b>${num(h.wind)}</b> m/s</li>${h.gust!=null?`<li>Puuskat <b>${num(h.gust)}</b> m/s</li>`:""}<li>Sade <b>${num(h.rain,1)}</b> mm/h</li></ul></div>`:`<div class="nc off" style="--c:${s.c}"><h3><span class="dot"></span>${s.name}</h3><p>Ei tietoja juuri nyt.</p></div>`;
   $("#now").innerHTML=`<div class="nd" id="nd"></div>`+card(SRC[0],n1)+card(SRC[1],n2)+card(SRC[2],n3);tick();
 }
 
