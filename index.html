@@ -84,7 +84,7 @@ button:hover{background:color-mix(in srgb,var(--panel),var(--ink) 6%)}
 .tcg{display:grid;grid-template-columns:34px minmax(0,1fr) 30px}
 .tcs{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
 .tcs:focus-visible{outline:2px solid var(--green)}
-.tcg svg{display:block;height:300px}
+.tcg svg{display:block;height:380px}
 .tcg text{font-size:13px;fill:var(--mute);font-variant-numeric:tabular-nums}
 #fig .dl{fill:var(--ink);font-weight:600}
 #fig .hr{fill:var(--ink);font-size:14px}
@@ -102,12 +102,12 @@ button:hover{background:color-mix(in srgb,var(--panel),var(--ink) 6%)}
 .tds .w i,.tds i{font-style:normal;display:inline-block}
 @media(max-width:680px){.tcd{grid-template-columns:1fr}.tctop .tcl[style]{margin-left:0!important}}
 .list{border-top:1px solid var(--line)}
-.row{display:grid;grid-template-columns:64px repeat(var(--n),minmax(0,1fr));gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:64px repeat(var(--n),minmax(0,1fr));gap:10px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}
 .row.head{font-size:13px;color:var(--mute);padding:8px 0}
 .row.head div{display:flex;align-items:center;gap:6px}
 .t{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 .t small{display:block;font-weight:400;color:var(--mute);font-size:13px}
-.cell{display:grid;grid-template-columns:34px 4.6em minmax(0,1fr) auto;gap:10px;align-items:center;min-height:62px;font-variant-numeric:tabular-nums;padding:6px 10px;border-radius:12px;background:color-mix(in srgb,var(--c) 6%,transparent)}
+.cell{display:grid;grid-template-columns:34px 4.6em minmax(0,1fr) auto;gap:10px;align-items:center;min-height:50px;font-variant-numeric:tabular-nums;padding:3px 10px;border-radius:12px;background:color-mix(in srgb,var(--c) 6%,transparent)}
 .cell svg{width:34px;height:34px}
 .cell .tp{font-weight:600;font-size:24px;white-space:nowrap;letter-spacing:-.02em;line-height:1.1}
 .cell small{display:block;font-size:13px;font-weight:400;color:var(--mute);letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -138,6 +138,7 @@ button:hover{background:color-mix(in srgb,var(--panel),var(--ink) 6%)}
 .r{white-space:nowrap;font-size:15px;color:var(--fmi);text-align:right;font-weight:600}
 .r small{font-weight:400}
 .r.z{color:var(--mute)}
+.nightb{margin-top:10px;width:100%;color:var(--mute)}
 .cell.na{color:var(--mute);font-size:14px;display:block;text-align:center}
 .drow{display:grid;grid-template-columns:72px repeat(var(--n),minmax(0,1fr));gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .dcell{display:grid;grid-template-columns:28px 2.6em minmax(30px,1fr) 2.6em;gap:8px;align-items:center;font-variant-numeric:tabular-nums;padding:6px 10px;border-radius:12px;background:color-mix(in srgb,var(--c) 6%,transparent)}
@@ -244,7 +245,7 @@ input{width:150px}
 <div class="legend" id="legend" hidden></div>
 <div class="tchart" id="figw">
   <div class="tctop"><span class="seg" id="srcsel" title="Näytä vain yksi malli, uusi klikkaus palauttaa kaikki"></span><span class="tcl tch2">Viiva: lämpötila · palkit: sade · alla tuuli ja puuskat m/s</span></div>
-  <div class="tcg"><svg id="axl" width="34" height="300"></svg><div class="tcs" id="tcs" tabindex="0" aria-label="Tuntigraafi, nuolinäppäimet valitsevat tunnin"><svg id="fig"></svg></div><svg id="axr" width="30" height="300"></svg></div>
+  <div class="tcg"><svg id="axl" width="34" height="380"></svg><div class="tcs" id="tcs" tabindex="0" aria-label="Tuntigraafi, nuolinäppäimet valitsevat tunnin"><svg id="fig"></svg></div><svg id="axr" width="30" height="380"></svg></div>
   <div class="tcd" id="tcd"></div>
 </div>
 <div id="view"></div>
@@ -324,7 +325,7 @@ function demo(lat,lon,seed,bias){
 }
 
 let loc=store.get("gs-loc2")||{name:"Tapiola Golf",lat:60.231,lon:24.738};
-let view=store.get("gs-view")==="week"?"week":"day",day=null,data={},isDemo=false;
+let showNight=false,view=store.get("gs-view")==="week"?"week":"day",day=null,data={},isDemo=false;
 
 const golfOpts=()=>golf&&golf.length?golf:[{name:"Tapiola Golf",lat:60.231,lon:24.738,city:"Espoo"}];
 function fillPreset(){$("#preset").innerHTML=`<option value="">Valitse paikka</option>`+PRESETS.map((p,i)=>`<option value="${i}">${esc(p[0])}</option>`).join("");
@@ -375,11 +376,14 @@ function renderTabs(){
 
 function renderHours(){
   const{from,to}=hoursFor();
-  const times=[...new Set(SRC.flatMap(s=>(data[s.id]||[]).filter(h=>+h.t>=from&&+h.t<=to).map(h=>+h.t)))].sort((a,b)=>a-b);
+  const allT=[...new Set(SRC.flatMap(s=>(data[s.id]||[]).filter(h=>+h.t>=from&&+h.t<=to).map(h=>+h.t)))].sort((a,b)=>a-b);
+  const golfH=t=>{const h=parts(new Date(t)).h;return h>=6&&h<=22};const hidden=showNight?0:allT.filter(t=>!golfH(t)).length;
+  const times=showNight?allT:allT.filter(golfH);
   const n=SRC.length;
   const head=`<div class="row head" style="--n:${n}"><div>Klo</div>${SRC.map(s=>`<div><span class="dot" style="--c:${s.c}"></span>${s.name}</div>`).join("")}</div>`;
   const rows=times.map(t=>{const p=parts(new Date(t)),dl=!isNight(new Date(t),loc.lat,loc.lon);return`<div class="row" style="--n:${n}"><div class="t ${dl?"dl":"nt"}">${String(p.h).padStart(2,"0")}.00<small>${view==="hours"&&p.h===0?esc(p.wd):dl?"valoisaa":"pimeää"}</small></div>${SRC.map(s=>{const h=at(data[s.id],t);if(!h)return`<div class="cell na" style="--c:${s.c}">${data[s.id]?"ei tuntiarvoa":"ei dataa"}</div>`;const r=h.rain||0;return`<div class="cell" style="--c:${s.c}">${icon(h.cat)}<span class="tp">${deg(h.temp)}<small>Tuntuu ${deg(feels(h.temp,h.wind))}</small></span><span class="w">${arrow(h.dir)}<b>${num(h.wind)}</b>${h.gust!=null?`<span class="g">(${num(h.gust)})</span>`:""}</span><span class="r ${r?"":"z"}">${r?num(r,1)+(h.span>1?" mm/6 h":" mm"):"0 mm"}<small>${LABEL[h.cat]||""}</small></span></div>`}).join("")}</div>`}).join("");
-  $("#view").innerHTML=`<div class="list">${head}${rows||`<p class="lead" style="padding:16px 0">Tälle ajalle ei ole tuntiennustetta.</p>`}</div>`;
+  const tg=allT.length>times.length||showNight&&allT.some(t=>!golfH(t))?`<button type="button" class="nightb" id="nightb">${showNight?"Piilota yötunnit (23–05)":`Näytä yötunnit (${hidden} kpl)`}</button>`:"";
+  $("#view").innerHTML=`<div class="list">${head}${rows||`<p class="lead" style="padding:16px 0">Tälle ajalle ei ole tuntiennustetta.</p>`}</div>${tg}`;const nb=$("#nightb");if(nb)nb.onclick=()=>{showNight=!showNight;renderHours()};
   chart.from=from;chart.to=to;chart.sel=-1;$("#tcs").scrollLeft=0;drawChart();
 }
 
@@ -396,9 +400,9 @@ function drawChart(){
   const s=$("#fig"),box=$("#tcs");if(view==="week"||!box.clientWidth)return;
   const cols=chart.cols=colData();if(!cols.length){s.innerHTML="";$("#tcd").innerHTML="";return}
   if(chart.sel>=cols.length)chart.sel=-1;
-  const CW=Math.max(40,box.clientWidth/cols.length),W=CW*cols.length,H=300,T0=86,T1=232,WY=258;s.setAttribute("width",W);s.setAttribute("height",H);s.style.width=W+"px";
+  const CW=Math.max(40,box.clientWidth/cols.length),W=CW*cols.length,H=380,T0=90,T1=310,WY=336;s.setAttribute("width",W);s.setAttribute("height",H);s.style.width=W+"px";
   const temps=cols.flatMap(c=>Object.values(c.v).map(v=>v.temp));const tmn=Math.floor(Math.min(...temps)/5)*5,tmx=Math.ceil(Math.max(...temps)/5)*5,ctr=Math.round((tmn+tmx)/10)*5;let lo=Math.min(tmn,ctr-10),hi=Math.max(tmx,ctr+10);
-  const rains=cols.flatMap(c=>Object.values(c.v).map(v=>v.rain||0));const rmax=Math.max(15,Math.ceil(Math.max(...rains)/5)*5);
+  const rains=cols.flatMap(c=>Object.values(c.v).map(v=>v.rain||0));const rmax=Math.max(10,Math.ceil(Math.max(...rains)/5)*5);
   const x=i=>i*CW+CW/2,y=v=>T0+(hi-v)/(hi-lo)*(T1-T0),ry=v=>v/rmax*(T1-T0);
   const tstep=5;let g="",ax="",axr="";
   cols.forEach((c,i)=>{const p=parts(new Date(c.t));if(isNight(new Date(c.t),loc.lat,loc.lon))g+=`<rect x="${i*CW}" y="${T0-10}" width="${CW}" height="${T1-T0+10}" fill="color-mix(in srgb,var(--ink) 5%,transparent)"/>`;if(i===chart.sel)g+=`<rect x="${i*CW}" y="0" width="${CW}" height="${H}" rx="8" fill="color-mix(in srgb,var(--green) 12%,transparent)"/>`;
@@ -406,8 +410,9 @@ function drawChart(){
     g+=`<text x="${x(i)}" y="40" text-anchor="middle" class="hr">${String(p.h).padStart(2,"0")}</text>`;
     const pv=c.v[chart.only||"fmi"]||Object.values(c.v)[0];if(pv){g+=`<use href="#i-${pv.cat}" x="${x(i)-15}" y="48" width="30" height="30"/>`;
       if(pv.wind!=null){g+=`<g transform="translate(${x(i)},${WY}) rotate(${Math.round((pv.dir??0)+180)})"><path d="M0,-9 L5,1 L1.6,1 L1.6,9 L-1.6,9 L-1.6,1 L-5,1Z" fill="var(--green)"/></g><text x="${x(i)}" y="${WY+30}" text-anchor="middle" class="wn">${num(pv.wind)}${pv.gust!=null?`<tspan class="gu"> (${num(pv.gust)})</tspan>`:""}</text>`}}});
+  for(let i=1;i<cols.length;i++)g+=`<line x1="${i*CW}" x2="${i*CW}" y1="${T0}" y2="${T1}" stroke="var(--line)"/>`;
   for(let v=Math.ceil(lo/tstep)*tstep;v<=hi;v+=tstep){g+=`<line x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"${v===0?` stroke-width="1.5" stroke="color-mix(in srgb,var(--ink) 35%,transparent)"`:""}/>`;ax+=`<text x="30" y="${y(v)+4}" text-anchor="end">${num(v)}</text>`}
-  for(let r=0;r<=rmax;r+=5)axr+=`<text x="4" y="${T1-ry(r)+4}">${num(r)}</text>`;
+  for(let r=0;r<=rmax;r+=rmax>10?5:2)axr+=`<text x="4" y="${T1-ry(r)+4}">${num(r)}</text>`;
   const SH=chart.only?SRC.filter(x=>x.id===chart.only):SRC,n=SH.length,bw=Math.max(3,Math.min(9,(CW-14)/n));
   cols.forEach((c,i)=>SH.forEach((src,k)=>{const v=c.v[src.id];const r=v?.rain||0;if(r>=.05)g+=`<rect x="${x(i)+(k-(n-1)/2)*(bw+1)-bw/2}" y="${T1-ry(r)}" width="${bw}" height="${ry(r)}" rx="1.5" fill="${src.c}" opacity=".5"/>`}));
   SH.forEach(src=>{const pts=cols.map((c,i)=>c.v[src.id]?[x(i),y(c.v[src.id].temp)]:null).filter(Boolean);g+=`<path d="${smooth(pts)}" fill="none" stroke="${src.c}" stroke-width="${chart.only?3:2.5}" stroke-linecap="round" opacity="1"/>`;
