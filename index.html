@@ -27,6 +27,7 @@ nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:14px}
 .logo svg{width:26px;height:26px}
 .place{display:flex;gap:8px;flex-wrap:wrap;align-items:center;position:relative}
 select,input,button{font:inherit;font-size:16px;color:var(--ink)}
+select{max-width:200px}
 select,input{height:44px;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:0 12px}
 input{width:250px}
 button{height:44px;border:0;border-radius:12px;padding:0 14px;background:var(--panel);cursor:pointer;font-weight:500}
@@ -194,6 +195,7 @@ input{width:150px}
   <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="var(--green)"/><path d="M13 7v18" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M13 7l9 3.5-9 3.5z" fill="#fff"/><ellipse cx="16" cy="25" rx="6" ry="1.6" fill="#fff" opacity=".5"/></svg>Golfsää</div>
   <div class="place">
     <select id="preset" aria-label="Paikkakunta"></select>
+    <select id="golfsel" aria-label="Golfkenttä"></select>
     <form id="sf"><input id="q" type="search" placeholder="Hae paikkaa tai golfkenttää" aria-label="Hae paikkaa tai golfkenttää" autocomplete="off"></form>
     <button id="geo" type="button" title="Käytä omaa sijaintia">Oma sijainti</button>
     <div class="results" id="res"></div>
@@ -251,7 +253,7 @@ input{width:150px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
-const PRESETS=[["Tapiola Golf",60.231,24.738],["Helsinki",60.1699,24.9384],["Espoo",60.2055,24.6559],["Vantaa",60.2934,25.0378],["Hyvinkää",60.6305,24.8597],["Hämeenlinna",60.9959,24.4643],["Lahti",60.9827,25.6612],["Vierumäki",61.115,26.02],["Kotka",60.4664,26.9458],["Hanko",59.8236,22.9681],["Turku",60.4518,22.2666],["Pori",61.4851,21.7974],["Tampere",61.4978,23.761],["Lappeenranta",61.0587,28.1887],["Mikkeli",61.6886,27.2723],["Jyväskylä",62.2426,25.7473],["Kuopio",62.8924,27.677],["Joensuu",62.601,29.7636],["Seinäjoki",62.7903,22.8403],["Vaasa",63.0951,21.6165],["Oulu",65.0121,25.4651],["Rovaniemi",66.5039,25.7294]];
+const PRESETS=[["Helsinki",60.1699,24.9384],["Espoo",60.2055,24.6559],["Vantaa",60.2934,25.0378],["Hyvinkää",60.6305,24.8597],["Hämeenlinna",60.9959,24.4643],["Lahti",60.9827,25.6612],["Vierumäki",61.115,26.02],["Kotka",60.4664,26.9458],["Hanko",59.8236,22.9681],["Turku",60.4518,22.2666],["Pori",61.4851,21.7974],["Tampere",61.4978,23.761],["Lappeenranta",61.0587,28.1887],["Mikkeli",61.6886,27.2723],["Jyväskylä",62.2426,25.7473],["Kuopio",62.8924,27.677],["Joensuu",62.601,29.7636],["Seinäjoki",62.7903,22.8403],["Vaasa",63.0951,21.6165],["Oulu",65.0121,25.4651],["Rovaniemi",66.5039,25.7294]];
 const SRC=[{id:"fmi",name:"Ilmatieteenlaitos",c:"var(--fmi)"},{id:"yr",name:"Yr",c:"var(--yr)"},{id:"ec",name:"ECMWF",c:"var(--ec)"}];
 const FORECA={id:"fc",name:"Foreca",c:"var(--fc)"};
 const TZ="Europe/Helsinki";
@@ -312,8 +314,10 @@ function demo(lat,lon,seed,bias){
 let loc=store.get("gs-loc2")||{name:"Tapiola Golf",lat:60.231,lon:24.738};
 let view=store.get("gs-view")||"hours",day=null,data={},isDemo=false;
 
-function fillPreset(){const gl=golf||[];$("#preset").innerHTML=`<option value="">Valitse paikka</option><optgroup label="Paikkakunnat">${PRESETS.map((p,i)=>`<option value="p${i}">${esc(p[0])}</option>`).join("")}</optgroup>`+(gl.length?`<optgroup label="Golfkentät">${gl.map((g,i)=>`<option value="g${i}">${esc(g.name)}</option>`).join("")}</optgroup>`:"");syncPreset()}
-const syncPreset=()=>{const gi=(golf||[]).findIndex(g=>g.name===loc.name),pi=PRESETS.findIndex(p=>p[0]===loc.name);$("#preset").value=pi>=0?"p"+pi:gi>=0?"g"+gi:""};
+const golfOpts=()=>golf&&golf.length?golf:[{name:"Tapiola Golf",lat:60.231,lon:24.738,city:"Espoo"}];
+function fillPreset(){$("#preset").innerHTML=`<option value="">Valitse paikka</option>`+PRESETS.map((p,i)=>`<option value="${i}">${esc(p[0])}</option>`).join("");
+  $("#golfsel").innerHTML=`<option value="">Valitse kenttä</option>`+golfOpts().map((g,i)=>`<option value="${i}">${esc(g.name)}</option>`).join("")+(golf&&golf.length?"":`<option value="" disabled>Ladataan kenttiä…</option>`);syncPreset()}
+const syncPreset=()=>{const pi=PRESETS.findIndex(p=>p[0]===loc.name),gi=golfOpts().findIndex(g=>g.name===loc.name);$("#preset").value=pi<0?"":String(pi);$("#golfsel").value=gi<0?"":String(gi)};
 
 async function load(){
   syncPreset();$("#pname").textContent=loc.name;$("#psub").textContent="Ladataan ennusteita…";
@@ -425,7 +429,9 @@ function renderWeek(){
 document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;view=b.dataset.v;store.set("gs-view",view);renderTabs()});
 $("#days").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;day=b.dataset.k;renderTabs()});
 const setLoc=l=>{loc=l;store.set("gs-loc2",l);day=null;load()};
-$("#preset").addEventListener("change",e=>{const v=e.target.value,k=+v.slice(1);if(v[0]==="p"){const p=PRESETS[k];setLoc({name:p[0],lat:p[1],lon:p[2]})}else if(v[0]==="g"){const g=golf[k];setLoc({name:g.name,lat:g.lat,lon:g.lon})}});
+$("#preset").addEventListener("change",e=>{const p=PRESETS[+e.target.value];if(e.target.value!==""&&p)setLoc({name:p[0],lat:p[1],lon:p[2]})});
+$("#golfsel").addEventListener("change",e=>{const g=golfOpts()[+e.target.value];if(e.target.value!==""&&g)setLoc({name:g.name,lat:g.lat,lon:g.lon})});
+$("#golfsel").addEventListener("focus",()=>{golfList()});
 let golf=null,golfP=null,sq=0,stmr=null;
 const norm=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
 const FIPOLY="59.7 20.5 60.5 19.3 63.5 21 65.8 24.1 67.5 23.6 68.4 22.3 69.1 20.6 69.1 21.4 68.6 23 68.7 25.7 69.9 26.5 70.1 28.4 69.2 29.3 68 30 67.5 29.6 66 29.9 64.5 30 63.5 31.6 62 31.4 61 29.5 60.4 27.8 59.9 26 59.8 23";
