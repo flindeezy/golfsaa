@@ -103,6 +103,9 @@ h2{font-size:24px;letter-spacing:-.02em;margin:0 0 4px}
 footer{margin:48px 0 32px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
 footer a{color:inherit}
 .leaflet-container{font:inherit;background:var(--panel)}
+.base{filter:saturate(.35) brightness(1.03)}
+:root[data-theme=dark] .base{filter:invert(1) hue-rotate(180deg) brightness(.85) saturate(.4)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .base{filter:invert(1) hue-rotate(180deg) brightness(.85) saturate(.4)}}
 @media(max-width:680px){
 .row,.drow{grid-template-columns:48px repeat(var(--n),minmax(0,1fr));gap:6px}
 .cell{grid-template-columns:22px auto;gap:2px 6px;padding:6px}
@@ -164,7 +167,7 @@ input{width:150px}
     <path d="M0 330 C220 305 420 318 620 330 S980 320 1200 312 V360 H0Z" fill="var(--h3)"/>
   </svg>
   <div>
-    <h1 id="pname">Helsinki</h1>
+    <h1 id="pname">Tapiola Golf</h1>
     <p class="sub" id="psub">Ladataan ennusteita…</p>
   </div>
 </header>
@@ -189,14 +192,14 @@ input{width:150px}
 </section>
 
 <footer>
-  Ennusteet: <a href="https://www.ilmatieteenlaitos.fi/avoin-data">Ilmatieteenlaitoksen avoin data</a> (CC BY 4.0) ja <a href="https://www.yr.no">Yr</a> / <a href="https://api.met.no">MET Norway</a> (CC BY 4.0). Sadetutka: <a href="https://www.rainviewer.com">RainViewer</a>. Kartta © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-tekijät, © <a href="https://carto.com/attributions">CARTO</a>. Paikkahaku: <a href="https://open-meteo.com">Open-Meteo</a>. Foreca lisätään, kun maksullinen rajapinta on käytössä.
+  Ennusteet: <a href="https://www.ilmatieteenlaitos.fi/avoin-data">Ilmatieteenlaitoksen avoin data</a> (CC BY 4.0) ja <a href="https://www.yr.no">Yr</a> / <a href="https://api.met.no">MET Norway</a> (CC BY 4.0). Sadetutka: <a href="https://www.rainviewer.com">RainViewer</a>. Kartta © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-tekijät. Paikkahaku: <a href="https://open-meteo.com">Open-Meteo</a>. Foreca lisätään, kun maksullinen rajapinta on käytössä.
 </footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
-const PRESETS=[["Helsinki",60.1699,24.9384],["Espoo",60.2055,24.6559],["Vantaa",60.2934,25.0378],["Hyvinkää",60.6305,24.8597],["Hämeenlinna",60.9959,24.4643],["Lahti",60.9827,25.6612],["Vierumäki",61.115,26.02],["Kotka",60.4664,26.9458],["Hanko",59.8236,22.9681],["Turku",60.4518,22.2666],["Pori",61.4851,21.7974],["Tampere",61.4978,23.761],["Lappeenranta",61.0587,28.1887],["Mikkeli",61.6886,27.2723],["Jyväskylä",62.2426,25.7473],["Kuopio",62.8924,27.677],["Joensuu",62.601,29.7636],["Seinäjoki",62.7903,22.8403],["Vaasa",63.0951,21.6165],["Oulu",65.0121,25.4651],["Rovaniemi",66.5039,25.7294]];
+const PRESETS=[["Tapiola Golf",60.231,24.738],["Helsinki",60.1699,24.9384],["Espoo",60.2055,24.6559],["Vantaa",60.2934,25.0378],["Hyvinkää",60.6305,24.8597],["Hämeenlinna",60.9959,24.4643],["Lahti",60.9827,25.6612],["Vierumäki",61.115,26.02],["Kotka",60.4664,26.9458],["Hanko",59.8236,22.9681],["Turku",60.4518,22.2666],["Pori",61.4851,21.7974],["Tampere",61.4978,23.761],["Lappeenranta",61.0587,28.1887],["Mikkeli",61.6886,27.2723],["Jyväskylä",62.2426,25.7473],["Kuopio",62.8924,27.677],["Joensuu",62.601,29.7636],["Seinäjoki",62.7903,22.8403],["Vaasa",63.0951,21.6165],["Oulu",65.0121,25.4651],["Rovaniemi",66.5039,25.7294]];
 const SRC=[{id:"fmi",name:"Ilmatieteenlaitos",c:"var(--fmi)"},{id:"yr",name:"Yr",c:"var(--yr)"}];
 const FORECA={id:"fc",name:"Foreca",c:"var(--fc)"};
 const TZ="Europe/Helsinki";
@@ -237,7 +240,7 @@ function demo(lat,lon,seed,bias){
   return out;
 }
 
-let loc=store.get("gs-loc")||{name:"Helsinki",lat:60.1699,lon:24.9384};
+let loc=store.get("gs-loc2")||{name:"Tapiola Golf",lat:60.231,lon:24.738};
 let view=store.get("gs-view")||"hours",day=null,data={},isDemo=false;
 
 $("#preset").innerHTML=`<option value="">Valitse paikka</option>`+PRESETS.map((p,i)=>`<option value="${i}">${esc(p[0])}</option>`).join("");
@@ -328,7 +331,7 @@ function renderWeek(){
 
 document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;view=b.dataset.v;store.set("gs-view",view);renderTabs()});
 $("#days").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;day=b.dataset.k;renderTabs()});
-const setLoc=l=>{loc=l;store.set("gs-loc",l);day=null;load()};
+const setLoc=l=>{loc=l;store.set("gs-loc2",l);day=null;load()};
 $("#preset").addEventListener("change",e=>{const p=PRESETS[+e.target.value];if(p)setLoc({name:p[0],lat:p[1],lon:p[2]})});
 $("#sf").addEventListener("submit",async e=>{e.preventDefault();const q=$("#q").value.trim(),res=$("#res");if(!q)return;res.classList.add("on");res.innerHTML=`<p class="lead" style="padding:10px 12px;margin:0">Haetaan…</p>`;
   try{const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=fi&format=json`);const j=await r.json();const L=j.results||[];
@@ -345,14 +348,14 @@ async function radar(){
   try{
     const r=await fetch("https://api.rainviewer.com/public/weather-maps.json");const j=await r.json();
     $("#map").textContent="";map=L.map("map",{zoomControl:true,attributionControl:true,maxZoom:10}).setView([loc.lat,loc.lon],7);
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",{attribution:"© OpenStreetMap, © CARTO",subdomains:"abcd",maxZoom:10}).addTo(map);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap",maxZoom:10,className:"base"}).addTo(map);
     pin=L.circleMarker([loc.lat,loc.lon],{radius:7,color:"#fff",weight:2,fillColor:"#1b8748",fillOpacity:1}).addTo(map);
     frames=(j.radar?.past||[]).concat(j.radar?.nowcast||[]);
     layers=frames.map(f=>L.tileLayer(`${j.host}${f.path}/256/{z}/{x}/{y}/2/1_1.png`,{opacity:0,maxNativeZoom:7,maxZoom:10,attribution:"RainViewer"}).addTo(map));
     $("#rt").max=String(Math.max(0,frames.length-1));show(frames.length-1);
   }catch(e){$("#map").innerHTML=`<p style="padding:24px;max-width:36em">Sadetutka näkyy, kun sivu on omassa osoitteessaan verkossa. Tämä esikatselu ei voi ladata karttakuvia.</p>`}
 }
-function show(i){if(!frames.length)return;fi=i;layers.forEach((l,k)=>l.setOpacity(k===i?.7:0));$("#rt").value=String(i);const d=new Date(frames[i].time*1000),p=parts(d);$("#rto").textContent=`klo ${p.h}.${String(d.getMinutes()).padStart(2,"0")}`}
+function show(i){if(!frames.length)return;fi=i;layers.forEach((l,k)=>l.setOpacity(k===i?.85:0));$("#rt").value=String(i);const d=new Date(frames[i].time*1000),p=parts(d);$("#rto").textContent=`klo ${p.h}.${String(d.getMinutes()).padStart(2,"0")}`}
 $("#rt").addEventListener("input",e=>show(+e.target.value));
 $("#play").addEventListener("click",()=>{if(timer){clearInterval(timer);timer=null;$("#play").textContent="Toista";return}$("#play").textContent="Pysäytä";timer=setInterval(()=>show((fi+1)%Math.max(1,frames.length)),600)});
 function radarCenter(){if(map){map.setView([loc.lat,loc.lon],7);pin.setLatLng([loc.lat,loc.lon])}}
