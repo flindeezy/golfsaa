@@ -312,8 +312,8 @@ function demo(lat,lon,seed,bias){
 let loc=store.get("gs-loc2")||{name:"Tapiola Golf",lat:60.231,lon:24.738};
 let view=store.get("gs-view")||"hours",day=null,data={},isDemo=false;
 
-$("#preset").innerHTML=`<option value="">Valitse paikka</option>`+PRESETS.map((p,i)=>`<option value="${i}">${esc(p[0])}</option>`).join("");
-const syncPreset=()=>{const i=PRESETS.findIndex(p=>p[0]===loc.name);$("#preset").value=i<0?"":String(i)};
+function fillPreset(){const gl=golf||[];$("#preset").innerHTML=`<option value="">Valitse paikka</option><optgroup label="Paikkakunnat">${PRESETS.map((p,i)=>`<option value="p${i}">${esc(p[0])}</option>`).join("")}</optgroup>`+(gl.length?`<optgroup label="Golfkentät">${gl.map((g,i)=>`<option value="g${i}">${esc(g.name)}</option>`).join("")}</optgroup>`:"");syncPreset()}
+const syncPreset=()=>{const gi=(golf||[]).findIndex(g=>g.name===loc.name),pi=PRESETS.findIndex(p=>p[0]===loc.name);$("#preset").value=pi>=0?"p"+pi:gi>=0?"g"+gi:""};
 
 async function load(){
   syncPreset();$("#pname").textContent=loc.name;$("#psub").textContent="Ladataan ennusteita…";
@@ -425,22 +425,25 @@ function renderWeek(){
 document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;view=b.dataset.v;store.set("gs-view",view);renderTabs()});
 $("#days").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;day=b.dataset.k;renderTabs()});
 const setLoc=l=>{loc=l;store.set("gs-loc2",l);day=null;load()};
-$("#preset").addEventListener("change",e=>{const p=PRESETS[+e.target.value];if(p)setLoc({name:p[0],lat:p[1],lon:p[2]})});
+$("#preset").addEventListener("change",e=>{const v=e.target.value,k=+v.slice(1);if(v[0]==="p"){const p=PRESETS[k];setLoc({name:p[0],lat:p[1],lon:p[2]})}else if(v[0]==="g"){const g=golf[k];setLoc({name:g.name,lat:g.lat,lon:g.lon})}});
 let golf=null,golfP=null,sq=0,stmr=null;
 const norm=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
-function golfList(){if(golf)return Promise.resolve(golf);const c=store.get("gs-golf");if(c&&Date.now()-c.t<30*864e5&&c.l?.length){golf=c.l;return Promise.resolve(golf)}
-  if(!golfP)golfP=(async()=>{const q='[out:json][timeout:25];area["ISO3166-1"="FI"][admin_level=2]->.a;nwr["leisure"="golf_course"](area.a);out center tags;';
-    const r=await fetch("https://overpass-api.de/api/interpreter?data="+encodeURIComponent(q));if(!r.ok)throw new Error("Overpass "+r.status);const j=await r.json();const seen=new Set();
+const FIPOLY="59.7 20.5 60.5 19.3 63.5 21 65.8 24.1 67.5 23.6 68.4 22.3 69.1 20.6 69.1 21.4 68.6 23 68.7 25.7 69.9 26.5 70.1 28.4 69.2 29.3 68 30 67.5 29.6 66 29.9 64.5 30 63.5 31.6 62 31.4 61 29.5 60.4 27.8 59.9 26 59.8 23";
+function golfList(){if(golf)return Promise.resolve(golf);const c=store.get("gs-golf2");if(c&&Date.now()-c.t<30*864e5&&c.l?.length){golf=c.l;fillPreset();return Promise.resolve(golf)}
+  if(!golfP)golfP=(async()=>{const q=`[out:json][timeout:30];nwr["leisure"="golf_course"]["name"](poly:"${FIPOLY}");out center tags;`;let j=null;
+    for(const h of["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"]){try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),25000);const r=await fetch(h+"?data="+encodeURIComponent(q),{signal:ac.signal});clearTimeout(tm);if(r.ok){j=await r.json();break}}catch(e){}}
+    if(!j)throw new Error("Overpass");const seen=new Set();
     golf=j.elements.map(e=>({name:e.tags?.name,lat:e.lat??e.center?.lat,lon:e.lon??e.center?.lon,city:e.tags?.["addr:city"]||""})).filter(g=>g.name&&g.lat&&!seen.has(norm(g.name))&&seen.add(norm(g.name))).sort((a,b)=>a.name.localeCompare(b.name,"fi"));
-    store.set("gs-golf",{t:Date.now(),l:golf});return golf})().catch(e=>{golfP=null;return[]});
+    store.set("gs-golf2",{t:Date.now(),l:golf});fillPreset();return golf})().catch(e=>{golfP=null;return[]});
   return golfP}
 async function search(){const q=$("#q").value.trim(),res=$("#res"),my=++sq;if(q.length<2){res.classList.remove("on");return}
-  res.classList.add("on");res.innerHTML=`<p class="lead" style="padding:10px 12px;margin:0">Haetaan…</p>`;
-  const nq=norm(q);const [g,pl]=await Promise.all([golfList().then(l=>l.filter(x=>norm(x.name).includes(nq)||norm(x.city).includes(nq)).slice(0,6)).catch(()=>[]),
-    fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=fi&format=json`).then(r=>r.json()).then(j=>(j.results||[]).map(p=>({name:p.name,lat:p.latitude,lon:p.longitude,sub:[p.admin1,p.country].filter(Boolean).join(", ")}))).catch(()=>[])]);
-  if(my!==sq)return;const L=[...g.map(x=>({...x,sub:"Golfkenttä"+(x.city?" · "+x.city:""),gf:1})),...pl];
-  res.innerHTML=L.length?L.map((p,i)=>`<button type="button" data-i="${i}"${p.gf?' class="gf"':""}>${esc(p.name)}<small>${esc(p.sub)}</small></button>`).join(""):`<p class="lead" style="padding:10px 12px;margin:0">Ei osumia.</p>`;
-  res.onclick=ev=>{const b=ev.target.closest("button");if(!b)return;const p=L[+b.dataset.i];res.classList.remove("on");$("#q").value="";$("#q").blur();setLoc({name:p.name,lat:p.lat,lon:p.lon})}}
+  res.classList.add("on");const nq=norm(q);let g=null,pl=null;
+  const paint=()=>{if(my!==sq)return;const L=[...(g||[]).map(x=>({...x,sub:"Golfkenttä"+(x.city?" · "+x.city:""),gf:1})),...(pl||[])];const wait=g===null||pl===null;
+    res.innerHTML=L.map((p,i)=>`<button type="button" data-i="${i}"${p.gf?' class="gf"':""}>${esc(p.name)}<small>${esc(p.sub)}</small></button>`).join("")+(wait?`<p class="lead" style="padding:10px 12px;margin:0">${g===null?"Haetaan golfkenttiä…":"Haetaan…"}</p>`:L.length?"":`<p class="lead" style="padding:10px 12px;margin:0">Ei osumia.</p>`);
+    res.onclick=ev=>{const b=ev.target.closest("button");if(!b)return;const p=L[+b.dataset.i];res.classList.remove("on");$("#q").value="";$("#q").blur();setLoc({name:p.name,lat:p.lat,lon:p.lon})}};
+  paint();
+  golfList().then(l=>{g=l.filter(x=>norm(x.name).includes(nq)||norm(x.city).includes(nq)).slice(0,8);paint()}).catch(()=>{g=[];paint()});
+  fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=fi&format=json`).then(r=>r.json()).then(j=>{pl=(j.results||[]).map(p=>({name:p.name,lat:p.latitude,lon:p.longitude,sub:[p.admin1,p.country].filter(Boolean).join(", ")}))}).catch(()=>{pl=[]}).then(paint)}
 $("#sf").addEventListener("submit",e=>{e.preventDefault();clearTimeout(stmr);search()});
 $("#q").addEventListener("input",()=>{clearTimeout(stmr);stmr=setTimeout(search,250)});
 $("#q").addEventListener("focus",()=>{golfList()});
@@ -503,7 +506,7 @@ $("#play").addEventListener("click",()=>{if(timer){clearInterval(timer);timer=nu
 for(const b of document.querySelectorAll("[data-jump]"))b.addEventListener("click",()=>{if(!frames.length)return;const j=b.dataset.jump;const ri=frames.filter(f=>f.r).length-1;show(j==="past"?0:j==="now"?Math.max(0,ri):j==="1"?Math.min(frames.length-1,ri+1):frames.length-1)});
 function radarCenter(){if(map){map.setView([loc.lat,loc.lon],8);pin.setLatLng([loc.lat,loc.lon]);loadFc()}}
 
-load().then(radar);
+fillPreset();load().then(radar).then(()=>setTimeout(golfList,1500));
 }
 </script>
 </body>
