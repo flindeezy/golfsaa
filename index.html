@@ -429,7 +429,7 @@ function drawChart(){
   const rains=cols.flatMap(c=>Object.values(c.v).map(v=>v.rain||0));const rmax=Math.max(10,Math.ceil(Math.max(...rains)/5)*5);
   const x=i=>i*CW+CW/2,y=v=>T0+(hi-v)/(hi-lo)*(T1-T0),ry=v=>v/rmax*(T1-T0);
   const tstep=5;let g="",ax="",axr="";
-  cols.forEach((c,i)=>{const p=parts(new Date(c.t));if(isNight(new Date(c.t),loc.lat,loc.lon))g+=`<rect x="${i*CW}" y="${T0-10}" width="${CW}" height="${T1-T0+10}" fill="color-mix(in srgb,var(--ink) 5%,transparent)"/>`;if(i===chart.sel)g+=`<rect x="${i*CW}" y="0" width="${CW}" height="${H}" rx="8" fill="color-mix(in srgb,var(--green) 12%,transparent)"/>`;
+  cols.forEach((c,i)=>{const p=parts(new Date(c.t));if(!isNight(new Date(c.t),loc.lat,loc.lon))g+=`<rect x="${i*CW}" y="${T0-10}" width="${CW}" height="${T1-T0+10}" fill="color-mix(in srgb,#f5b72f 16%,transparent)"/>`;if(i===chart.sel)g+=`<rect x="${i*CW}" y="0" width="${CW}" height="${H}" rx="8" fill="color-mix(in srgb,var(--green) 12%,transparent)"/>`;
     if(i===0||p.h<chart.step)g+=`<text x="${i*CW+4}" y="14" class="dl">${esc(p.wd)} ${esc(p.dm)}</text>`+(i?`<line x1="${i*CW}" x2="${i*CW}" y1="0" y2="${H}" stroke="var(--line)" stroke-width="1.5"/>`:"");
     g+=`<text x="${x(i)}" y="40" text-anchor="middle" class="hr">${String(p.h).padStart(2,"0")}</text>`;
     const pv=c.v[chart.only||"fmi"]||Object.values(c.v)[0];if(pv){g+=`<use href="#i-${pv.cat}" x="${x(i)-15}" y="48" width="30" height="30"/>`;
