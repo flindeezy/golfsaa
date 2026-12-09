@@ -194,6 +194,7 @@ input{width:150px}
 .hero{min-height:360px;padding-bottom:150px}
 }
 @media(prefers-reduced-motion:no-preference){.list,.dlist{animation:in .35s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+.dgo{cursor:pointer;transition:background .15s}.dgo:hover,.dgo:focus-visible{background:color-mix(in srgb,var(--green) 9%,transparent);outline:none}
 </style>
 </head>
 <body>
@@ -469,10 +470,13 @@ function renderWeek(){
   const keys=dayKeys(),n=SRC.length;const A=keys.map(k=>SRC.map(s=>agg(data[s.id],k)));
   const all=A.flat().filter(Boolean);const gl=Math.min(...all.map(a=>a.lo)),gh=Math.max(...all.map(a=>a.hi)),sp=Math.max(1,gh-gl);
   const head=`<div class="drow head row" style="--n:${n}"><div>Päivä</div>${SRC.map(s=>`<div><span class="dot" style="--c:${s.c}"></span>${s.name}</div>`).join("")}</div>`;
-  $("#view").innerHTML=`<div class="dlist list">${head}${keys.map((k,i)=>{const p=parts(new Date(k+"T12:00:00Z"));return`<div class="drow" style="--n:${n}"><div class="t">${i===0?"Tänään":esc(p.wd)}<small>${esc(p.dm)}</small></div>${A[i].map((a,j)=>a?`<div class="dcell" style="--c:${SRC[j].c}">${icon(a.cat)}<span class="lo">${deg(a.lo)}</span><span class="bar"><b style="left:${(a.lo-gl)/sp*100}%;right:${100-(a.hi-gl)/sp*100}%"></b></span><span class="hi">${deg(a.hi)}</span><span class="dmeta"><span>Sade ${num(a.rain,1)} mm</span><span>Tuuli ${num(a.wind)}${a.gust!=null?"–"+num(a.gust):""} m/s</span></span></div>`:`<div class="cell na">ei dataa</div>`).join("")}</div>`}).join("")}</div>`;
+  $("#view").innerHTML=`<div class="dlist list">${head}${keys.map((k,i)=>{const p=parts(new Date(k+"T12:00:00Z"));return`<div class="drow dgo" style="--n:${n}" data-k="${k}" role="button" tabindex="0" title="Näytä päivä tunneittain"><div class="t">${i===0?"Tänään":esc(p.wd)}<small>${esc(p.dm)}</small></div>${A[i].map((a,j)=>a?`<div class="dcell" style="--c:${SRC[j].c}">${icon(a.cat)}<span class="lo">${deg(a.lo)}</span><span class="bar"><b style="left:${(a.lo-gl)/sp*100}%;right:${100-(a.hi-gl)/sp*100}%"></b></span><span class="hi">${deg(a.hi)}</span><span class="dmeta"><span>Sade ${num(a.rain,1)} mm</span><span>Tuuli ${num(a.wind)}${a.gust!=null?"–"+num(a.gust):""} m/s</span></span></div>`:`<div class="cell na">ei dataa</div>`).join("")}</div>`}).join("")}</div>`;
 }
 
 document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;view=b.dataset.v;store.set("gs-view",view);renderTabs()});
+const openDay=k=>{day=k;view="day";store.set("gs-view",view);renderTabs();document.querySelector(".tabs").scrollIntoView({behavior:"smooth",block:"start"})};
+$("#view").addEventListener("click",e=>{const r=e.target.closest(".dgo");if(r)openDay(r.dataset.k)});
+$("#view").addEventListener("keydown",e=>{const r=e.target.closest(".dgo");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openDay(r.dataset.k)}});
 $("#days").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;day=b.dataset.k;renderTabs()});
 const setLoc=l=>{loc=l;store.set("gs-loc2",l);day=null;load()};
 $("#preset").addEventListener("change",e=>{const p=PRESETS[+e.target.value];if(e.target.value!==""&&p)setLoc({name:p[0],lat:p[1],lon:p[2]})});
