@@ -397,17 +397,17 @@ function drawChart(){
   const cols=chart.cols=colData();if(!cols.length){s.innerHTML="";$("#tcd").innerHTML="";return}
   if(chart.sel>=cols.length)chart.sel=-1;
   const CW=Math.max(40,box.clientWidth/cols.length),W=CW*cols.length,H=300,T0=86,T1=232,WY=258;s.setAttribute("width",W);s.setAttribute("height",H);s.style.width=W+"px";
-  const temps=cols.flatMap(c=>Object.values(c.v).map(v=>v.temp));let lo=Math.floor(Math.min(...temps))-1,hi=Math.ceil(Math.max(...temps))+1;if(hi-lo<8){const m=(hi+lo)/2;lo=Math.floor(m-4);hi=Math.ceil(m+4)}
-  const rains=cols.flatMap(c=>Object.values(c.v).map(v=>v.rain||0));const rmax=Math.max(2,Math.ceil(Math.max(...rains)));
+  const temps=cols.flatMap(c=>Object.values(c.v).map(v=>v.temp));const tmn=Math.floor(Math.min(...temps)/5)*5,tmx=Math.ceil(Math.max(...temps)/5)*5,ctr=Math.round((tmn+tmx)/10)*5;let lo=Math.min(tmn,ctr-10),hi=Math.max(tmx,ctr+10);
+  const rains=cols.flatMap(c=>Object.values(c.v).map(v=>v.rain||0));const rmax=Math.max(15,Math.ceil(Math.max(...rains)/5)*5);
   const x=i=>i*CW+CW/2,y=v=>T0+(hi-v)/(hi-lo)*(T1-T0),ry=v=>v/rmax*(T1-T0);
-  const tstep=hi-lo>16?5:2;let g="",ax="",axr="";
+  const tstep=5;let g="",ax="",axr="";
   cols.forEach((c,i)=>{const p=parts(new Date(c.t));if(isNight(new Date(c.t),loc.lat,loc.lon))g+=`<rect x="${i*CW}" y="${T0-10}" width="${CW}" height="${T1-T0+10}" fill="color-mix(in srgb,var(--ink) 5%,transparent)"/>`;if(i===chart.sel)g+=`<rect x="${i*CW}" y="0" width="${CW}" height="${H}" rx="8" fill="color-mix(in srgb,var(--green) 12%,transparent)"/>`;
     if(i===0||p.h<chart.step)g+=`<text x="${i*CW+4}" y="14" class="dl">${esc(p.wd)} ${esc(p.dm)}</text>`+(i?`<line x1="${i*CW}" x2="${i*CW}" y1="0" y2="${H}" stroke="var(--line)" stroke-width="1.5"/>`:"");
     g+=`<text x="${x(i)}" y="40" text-anchor="middle" class="hr">${String(p.h).padStart(2,"0")}</text>`;
     const pv=c.v[chart.only||"fmi"]||Object.values(c.v)[0];if(pv){g+=`<use href="#i-${pv.cat}" x="${x(i)-15}" y="48" width="30" height="30"/>`;
       if(pv.wind!=null){g+=`<g transform="translate(${x(i)},${WY}) rotate(${Math.round((pv.dir??0)+180)})"><path d="M0,-9 L5,1 L1.6,1 L1.6,9 L-1.6,9 L-1.6,1 L-5,1Z" fill="var(--green)"/></g><text x="${x(i)}" y="${WY+30}" text-anchor="middle" class="wn">${num(pv.wind)}${pv.gust!=null?`<tspan class="gu"> (${num(pv.gust)})</tspan>`:""}</text>`}}});
   for(let v=Math.ceil(lo/tstep)*tstep;v<=hi;v+=tstep){g+=`<line x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"${v===0?` stroke-width="1.5" stroke="color-mix(in srgb,var(--ink) 35%,transparent)"`:""}/>`;ax+=`<text x="30" y="${y(v)+4}" text-anchor="end">${num(v)}</text>`}
-  for(let r=0;r<=rmax;r+=rmax>4?2:1)axr+=`<text x="4" y="${T1-ry(r)+4}">${num(r)}</text>`;
+  for(let r=0;r<=rmax;r+=5)axr+=`<text x="4" y="${T1-ry(r)+4}">${num(r)}</text>`;
   const SH=chart.only?SRC.filter(x=>x.id===chart.only):SRC,n=SH.length,bw=Math.max(3,Math.min(9,(CW-14)/n));
   cols.forEach((c,i)=>SH.forEach((src,k)=>{const v=c.v[src.id];const r=v?.rain||0;if(r>=.05)g+=`<rect x="${x(i)+(k-(n-1)/2)*(bw+1)-bw/2}" y="${T1-ry(r)}" width="${bw}" height="${ry(r)}" rx="1.5" fill="${src.c}" opacity=".5"/>`}));
   SH.forEach(src=>{const pts=cols.map((c,i)=>c.v[src.id]?[x(i),y(c.v[src.id].temp)]:null).filter(Boolean);g+=`<path d="${smooth(pts)}" fill="none" stroke="${src.c}" stroke-width="${chart.only?3:2.5}" stroke-linecap="round" opacity="1"/>`;
