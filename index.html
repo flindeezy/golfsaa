@@ -94,7 +94,6 @@ button:hover{background:color-mix(in srgb,var(--panel),var(--ink) 6%)}
 #fig .dl{fill:var(--ink);font-weight:600}
 #fig .hr{fill:var(--ink);font-size:14px}
 #fig .wn{fill:var(--ink);font-size:13px;font-weight:600}
-#fig .sunt2{fill:#d9921f;font-size:12px;font-weight:600}
 #fig .gu{fill:var(--mute);font-weight:400}
 .tcd{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:12px;align-items:stretch;margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}
 .tdt{font-size:14px;color:var(--mute)}
@@ -435,10 +434,9 @@ function drawChart(){
     g+=`<text x="${x(i)}" y="40" text-anchor="middle" class="hr">${String(p.h).padStart(2,"0")}</text>`;
     const pv=c.v[chart.only||"fmi"]||Object.values(c.v)[0];if(pv){g+=`<use href="#i-${pv.cat}" x="${x(i)-15}" y="48" width="30" height="30"/>`;
       if(pv.wind!=null){g+=`<g transform="translate(${x(i)},${WY}) rotate(${Math.round((pv.dir??0)+180)})"><path d="M0,-9 L5,1 L1.6,1 L1.6,9 L-1.6,9 L-1.6,1 L-5,1Z" fill="var(--green)"/></g><text x="${x(i)}" y="${WY+30}" text-anchor="middle" class="wn">${num(pv.wind)}${pv.gust!=null?`<tspan class="gu"> (${num(pv.gust)})</tspan>`:""}</text>`}}});
-  {const xt=t=>(t-cols[0].t)/36e5*CW+CW/2,xmin=0,xmax=W;g+=`<defs><linearGradient id="dlg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f5b72f" stop-opacity=".16"/><stop offset="1" stop-color="#f5b72f" stop-opacity="0"/></linearGradient><linearGradient id="dlb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f7c95a"/><stop offset=".5" stop-color="#f2a93b"/><stop offset="1" stop-color="#f7c95a"/></linearGradient></defs>`;
+  {const xt=t=>(t-cols[0].t)/36e5*CW+CW/2,xmin=0,xmax=W;g+=`<defs><linearGradient id="dlg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f5b72f" stop-opacity=".09"/><stop offset="1" stop-color="#f5b72f" stop-opacity="0"/></linearGradient></defs>`;
     for(const k of [...new Set(cols.map(c=>parts(new Date(c.t)).key))]){const st=sunTimes(k,loc.lat,loc.lon);if(st.polar)continue;let a=xt(+st.rise),b=xt(+st.set);const ca=Math.max(xmin,a),cb=Math.min(xmax,b);if(cb-ca<4)continue;
-      g+=`<rect x="${ca}" y="${T0-6}" width="${cb-ca}" height="${T1-T0+6}" fill="url(#dlg)"/><rect x="${ca}" y="${T0-8}" width="${cb-ca}" height="5" rx="2.5" fill="url(#dlb)"/>`;
-      if(a>=xmin+20)g+=`<text x="${a+4}" y="${T0+12}" class="sunt2">☀︎ ${hm(st.rise)}</text>`;if(b<=xmax-20)g+=`<text x="${b-4}" y="${T0+12}" text-anchor="end" class="sunt2">${hm(st.set)}</text>`}}
+      g+=`<rect x="${ca}" y="${T0}" width="${cb-ca}" height="${T1-T0}" fill="url(#dlg)"/>`;}}
   for(let i=1;i<cols.length;i++)g+=`<line x1="${i*CW}" x2="${i*CW}" y1="${T0}" y2="${T1}" stroke="var(--line)"/>`;
   for(let v=Math.ceil(lo/tstep)*tstep;v<=hi;v+=tstep){g+=`<line x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"${v===0?` stroke-width="1.5" stroke="color-mix(in srgb,var(--ink) 35%,transparent)"`:""}/>`;ax+=`<text x="30" y="${y(v)+4}" text-anchor="end">${num(v)}</text>`}
   for(let r=0;r<=rmax;r+=rmax>10?5:2)axr+=`<text x="4" y="${T1-ry(r)+4}">${num(r)}</text>`;
