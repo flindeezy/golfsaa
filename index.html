@@ -116,8 +116,13 @@ button:hover{background:color-mix(in srgb,var(--panel),var(--ink) 6%)}
 .t.dl{background:linear-gradient(90deg,color-mix(in srgb,#f5b72f 28%,transparent),transparent);border-radius:10px;padding:8px 6px}
 .t.nt{background:linear-gradient(90deg,color-mix(in srgb,var(--ink) 8%,transparent),transparent);border-radius:10px;padding:8px 6px}
 .htop{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
-.ctop{margin:28px 0 10px}
+.ctop{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 24px;flex-wrap:wrap;margin:28px 0 16px}
 .ctop .tabs{margin:0}
+.cleft{display:flex;flex-direction:column;gap:12px;min-width:0;flex:1 1 420px}
+.cleft .days{margin:0;padding-bottom:2px}
+.tch2{margin-left:auto}
+#srcsel button{color:var(--ink)}
+#srcsel.one button[aria-pressed=false]{opacity:.45}
 .chead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:10px}
 .chead .legend{margin:0;line-height:20px}
 .sunarc{display:flex;align-items:flex-end;gap:10px;flex:none;color:var(--ink)}
@@ -232,14 +237,13 @@ input{width:150px}
 <div class="now" id="now"></div>
 <div id="banner"></div>
 
-<div class="ctop"><div class="tabs" role="tablist">
+<div class="ctop"><div class="cleft"><div class="tabs" role="tablist">
   <button role="tab" data-v="day" aria-selected="true">Päivä tunneittain</button>
   <button role="tab" data-v="week" aria-selected="false">10 päivää</button>
-</div></div>
-<div id="days" class="days" hidden></div>
-<div class="chead"><div class="legend" id="legend"></div><div class="sunarc" id="sunarc" aria-label="Päivänvalo"></div></div>
+</div><div id="days" class="days" hidden></div></div><div class="sunarc" id="sunarc" aria-label="Päivänvalo"></div></div>
+<div class="legend" id="legend" hidden></div>
 <div class="tchart" id="figw">
-  <div class="tctop"><span class="tcl">Symbolit ja tuuli:</span><span class="seg" id="srcsel"></span></div>
+  <div class="tctop"><span class="seg" id="srcsel" title="Näytä vain yksi malli, uusi klikkaus palauttaa kaikki"></span><span class="tcl tch2">Viiva: lämpötila · palkit: sade · alla tuuli ja puuskat m/s</span></div>
   <div class="tcg"><svg id="axl" width="34" height="300"></svg><div class="tcs" id="tcs" tabindex="0" aria-label="Tuntigraafi, nuolinäppäimet valitsevat tunnin"><svg id="fig"></svg></div><svg id="axr" width="30" height="300"></svg></div>
   <div class="tcd" id="tcd"></div>
 </div>
@@ -364,7 +368,7 @@ function renderTabs(){
   const keys=dayKeys();if(!day||!keys.includes(day))day=keys[0];
   const ds=$("#days");ds.hidden=view!=="day";
   ds.innerHTML=keys.map((k,i)=>{const d=new Date(k+"T12:00:00Z"),p=parts(d);return`<button type="button" data-k="${k}" aria-pressed="${k===day}">${i===0?"Tänään":esc(p.wd)}<small>${esc(p.dm)}</small></button>`}).join("");
-  $("#legend").innerHTML=SRC.map(s=>`<span><span class="dot" style="--c:${s.c}"></span>${s.name}</span>`).join("")+(view==="week"?"":`<span>Viiva: lämpötila · palkit: sade · alla tuuli ja puuskat m/s</span>`);
+  $("#legend").hidden=true;$("#legend").innerHTML=SRC.map(s=>`<span><span class="dot" style="--c:${s.c}"></span>${s.name}</span>`).join("")+(view==="week"?"":`<span>Viiva: lämpötila · palkit: sade · alla tuuli ja puuskat m/s</span>`);
   $("#figw").hidden=view==="week";$("#sunarc").hidden=view==="week";renderSun(view==="day"?day:parts(new Date()).key);
   if(view==="week")renderWeek();else renderHours();
 }
@@ -379,7 +383,7 @@ function renderHours(){
   chart.from=from;chart.to=to;chart.sel=-1;$("#tcs").scrollLeft=0;drawChart();
 }
 
-const chart={from:0,to:0,step:1,prim:store.get("gs-prim")||"fmi",sel:-1,cols:[]};
+const chart={from:0,to:0,step:1,prim:"fmi",only:null,sel:-1,cols:[]};
 const smooth=p=>{if(p.length<2)return"";let d=`M${p[0][0].toFixed(1)},${p[0][1].toFixed(1)}`;for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],e=p[i+2]||c;d+=` C${(b[0]+(c[0]-a[0])/6).toFixed(1)},${(b[1]+(c[1]-a[1])/6).toFixed(1)} ${(c[0]-(e[0]-b[0])/6).toFixed(1)},${(c[1]-(e[1]-b[1])/6).toFixed(1)} ${c[0].toFixed(1)},${c[1].toFixed(1)}`}return d};
 function colData(){
   const st=chart.step*36e5,cols=[];let t0=chart.from;if(chart.step>1){const p=parts(new Date(t0));t0+=((chart.step-p.h%chart.step)%chart.step)*36e5}
@@ -400,25 +404,25 @@ function drawChart(){
   cols.forEach((c,i)=>{const p=parts(new Date(c.t));if(isNight(new Date(c.t),loc.lat,loc.lon))g+=`<rect x="${i*CW}" y="${T0-10}" width="${CW}" height="${T1-T0+10}" fill="color-mix(in srgb,var(--ink) 5%,transparent)"/>`;if(i===chart.sel)g+=`<rect x="${i*CW}" y="0" width="${CW}" height="${H}" rx="8" fill="color-mix(in srgb,var(--green) 12%,transparent)"/>`;
     if(i===0||p.h<chart.step)g+=`<text x="${i*CW+4}" y="14" class="dl">${esc(p.wd)} ${esc(p.dm)}</text>`+(i?`<line x1="${i*CW}" x2="${i*CW}" y1="0" y2="${H}" stroke="var(--line)" stroke-width="1.5"/>`:"");
     g+=`<text x="${x(i)}" y="40" text-anchor="middle" class="hr">${String(p.h).padStart(2,"0")}</text>`;
-    const pv=c.v[chart.prim]||Object.values(c.v)[0];if(pv){g+=`<use href="#i-${pv.cat}" x="${x(i)-15}" y="48" width="30" height="30"/>`;
+    const pv=c.v[chart.only||"fmi"]||Object.values(c.v)[0];if(pv){g+=`<use href="#i-${pv.cat}" x="${x(i)-15}" y="48" width="30" height="30"/>`;
       if(pv.wind!=null){g+=`<g transform="translate(${x(i)},${WY}) rotate(${Math.round((pv.dir??0)+180)})"><path d="M0,-9 L5,1 L1.6,1 L1.6,9 L-1.6,9 L-1.6,1 L-5,1Z" fill="var(--green)"/></g><text x="${x(i)}" y="${WY+30}" text-anchor="middle" class="wn">${num(pv.wind)}${pv.gust!=null?`<tspan class="gu"> (${num(pv.gust)})</tspan>`:""}</text>`}}});
   for(let v=Math.ceil(lo/tstep)*tstep;v<=hi;v+=tstep){g+=`<line x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"${v===0?` stroke-width="1.5" stroke="color-mix(in srgb,var(--ink) 35%,transparent)"`:""}/>`;ax+=`<text x="30" y="${y(v)+4}" text-anchor="end">${num(v)}</text>`}
   for(let r=0;r<=rmax;r+=rmax>4?2:1)axr+=`<text x="4" y="${T1-ry(r)+4}">${num(r)}</text>`;
-  const n=SRC.length,bw=Math.max(3,Math.min(9,(CW-14)/n));
-  cols.forEach((c,i)=>SRC.forEach((src,k)=>{const v=c.v[src.id];const r=v?.rain||0;if(r>=.05)g+=`<rect x="${x(i)+(k-(n-1)/2)*(bw+1)-bw/2}" y="${T1-ry(r)}" width="${bw}" height="${ry(r)}" rx="1.5" fill="${src.c}" opacity=".5"/>`}));
-  SRC.forEach(src=>{const pts=cols.map((c,i)=>c.v[src.id]?[x(i),y(c.v[src.id].temp)]:null).filter(Boolean);g+=`<path d="${smooth(pts)}" fill="none" stroke="${src.c}" stroke-width="${src.id===chart.prim?3:2}" stroke-linecap="round" opacity="${src.id===chart.prim?1:.75}"/>`;
+  const SH=chart.only?SRC.filter(x=>x.id===chart.only):SRC,n=SH.length,bw=Math.max(3,Math.min(9,(CW-14)/n));
+  cols.forEach((c,i)=>SH.forEach((src,k)=>{const v=c.v[src.id];const r=v?.rain||0;if(r>=.05)g+=`<rect x="${x(i)+(k-(n-1)/2)*(bw+1)-bw/2}" y="${T1-ry(r)}" width="${bw}" height="${ry(r)}" rx="1.5" fill="${src.c}" opacity=".5"/>`}));
+  SH.forEach(src=>{const pts=cols.map((c,i)=>c.v[src.id]?[x(i),y(c.v[src.id].temp)]:null).filter(Boolean);g+=`<path d="${smooth(pts)}" fill="none" stroke="${src.c}" stroke-width="${chart.only?3:2.5}" stroke-linecap="round" opacity="1"/>`;
     const sv=chart.sel>=0&&cols[chart.sel].v[src.id];if(sv)g+=`<circle cx="${x(chart.sel)}" cy="${y(sv.temp)}" r="5" fill="var(--bg)" stroke="${src.c}" stroke-width="2.5"/>`});
   cols.forEach((c,i)=>g+=`<rect x="${i*CW}" y="0" width="${CW}" height="${H}" fill="transparent" data-i="${i}" style="cursor:pointer"/>`);
   s.innerHTML=g;$("#axl").innerHTML=ax+`<text x="30" y="${T1+18}" text-anchor="end">°C</text>`;$("#axr").innerHTML=axr+`<text x="4" y="${T1+18}">mm</text>`;
   if(chart.sel<0){$("#tcd").innerHTML=`<p class="tch">Napauta tuntia graafissa, niin näet sen tiedot kaikista malleista.</p>`;return}
   const c=cols[chart.sel],p=parts(new Date(c.t));
-  $("#tcd").innerHTML=`<div class="tdt">${esc(p.wd)} ${esc(p.dm)}<b>klo ${String(p.h).padStart(2,"0")}.00</b></div>`+SRC.map(src=>{const v=c.v[src.id];return v?`<div class="tds" style="--c:${src.c}"><span class="tdn"><span class="dot"></span>${src.name}</span>${icon(v.cat)}<b>${deg(v.temp)}</b><span>Tuuli ${arrow(v.dir)}${num(v.wind)} m/s${v.gust!=null?`, puuskat ${num(v.gust)}`:""}</span><span>Sade ${num(v.rain||0,1)} mm${chart.step>1?` / ${chart.step} h`:""}</span></div>`:`<div class="tds" style="--c:${src.c}"><span class="tdn"><span class="dot"></span>${src.name}</span><span>ei arvoa tälle ajalle</span></div>`}).join("");
+  $("#tcd").innerHTML=`<div class="tdt">${esc(p.wd)} ${esc(p.dm)}<b>klo ${String(p.h).padStart(2,"0")}.00</b></div>`+(chart.only?SRC.filter(x=>x.id===chart.only):SRC).map(src=>{const v=c.v[src.id];return v?`<div class="tds" style="--c:${src.c}"><span class="tdn"><span class="dot"></span>${src.name}</span>${icon(v.cat)}<b>${deg(v.temp)}</b><span>Tuuli ${arrow(v.dir)}${num(v.wind)} m/s${v.gust!=null?`, puuskat ${num(v.gust)}`:""}</span><span>Sade ${num(v.rain||0,1)} mm${chart.step>1?` / ${chart.step} h`:""}</span></div>`:`<div class="tds" style="--c:${src.c}"><span class="tdn"><span class="dot"></span>${src.name}</span><span>ei arvoa tälle ajalle</span></div>`}).join("");
 }
 $("#fig").addEventListener("click",e=>{const i=e.target.dataset?.i;if(i!=null){chart.sel=chart.sel===+i?-1:+i;drawChart()}});
 $("#tcs").addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();chart.sel=Math.max(0,Math.min(chart.cols.length-1,(chart.sel<0?-1:chart.sel)+(e.key==="ArrowRight"?1:-1)));drawChart()}});
-const segSync=()=>{for(const b of document.querySelectorAll("#srcsel button"))b.setAttribute("aria-pressed",b.dataset.s===chart.prim)};
+const segSync=()=>{$("#srcsel").classList.toggle("one",!!chart.only);for(const b of document.querySelectorAll("#srcsel button"))b.setAttribute("aria-pressed",b.dataset.s===chart.only)};
 $("#srcsel").innerHTML=SRC.map(s=>`<button type="button" data-s="${s.id}"><span class="dot" style="--c:${s.c}"></span>${s.name}</button>`).join("");
-$("#srcsel").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;chart.prim=b.dataset.s;store.set("gs-prim",chart.prim);segSync();drawChart()});
+$("#srcsel").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;chart.only=chart.only===b.dataset.s?null:b.dataset.s;segSync();drawChart()});
 segSync();
 const ro=new ResizeObserver(()=>drawChart());ro.observe($("#tcs"));
 
