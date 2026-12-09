@@ -268,9 +268,9 @@ nav{gap:10px;padding-block:10px}
 #geo{grid-column:3;padding:0;font-size:0;display:grid;place-items:center}
 #geo::before{content:"";width:18px;height:18px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 4 20l8-4 8 4z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 4 20l8-4 8 4z'/%3E%3C/svg%3E") center/contain no-repeat;transform:rotate(45deg)}
 .results{top:auto;margin-top:4px;left:0;right:0;min-width:0;grid-column:1/-1;position:absolute;top:100%}
-.hero{min-height:250px;padding:20px 18px 120px;border-radius:20px}
+.hero{min-height:270px;padding:20px 18px 120px;border-radius:20px}
 .hero h1{font-size:32px}
-.now{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:-92px;padding-inline:8px}
+.now{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:-34px;padding-inline:8px}
 .nd{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;align-items:center;padding:12px 16px;min-width:0;gap:0 12px}
 .nd h3{margin:0;font-size:16px}
 .nd .ndb{display:contents}
@@ -614,6 +614,7 @@ function renderGolf(){const el=$("#gkl");if(!el)return;const now=Date.now(),toda
     return`<button type="button" class="gkc" data-k="${k}" style="--gc:${c[2]}" title="Avaa päivä tunneittain">${lab}<span class="gkr" style="--p:${Math.round(best.v*10)}"><b>${num(best.v,0)}</b></span><span class="gkt">${c[1]}</span><span class="gkw">klo ${hh(best.a)}–${hh(best.b)}</span><span class="gkm"><span>Lämpö</span><b>${tt}</b><span>Tuuli</span><b>${num(wm)} m/s</b><span>Sade</span><b>${num(rs,1)} mm</b></span><span class="gkx">${SRC.map((s2,j)=>`<span title="${esc(s2.name)}: ${ms[j]==null?"ei tietoa":num(ms[j],0)+"/10"}"><i style="--mc:${s2.c}"></i>${ms[j]==null?"–":num(ms[j],0)}</span>`).join("")}</span></button>`}).join("");
 }
 $("#gkl").addEventListener("click",e=>{const b=e.target.closest(".gkc");if(b)openDay(b.dataset.k)});
+{const hv=document.querySelector("#hero>svg"),mq=matchMedia("(max-width:600px)"),fit=()=>hv.setAttribute("viewBox",mq.matches?"470 70 730 290":"0 0 1200 360");fit();mq.addEventListener("change",fit)}
 const openDay=k=>{day=k;view="day";store.set("gs-view",view);renderTabs();document.querySelector(".tabs").scrollIntoView({behavior:"smooth",block:"start"})};
 $("#view").addEventListener("click",e=>{const r=e.target.closest(".dgo");if(r)openDay(r.dataset.k)});
 $("#view").addEventListener("keydown",e=>{const r=e.target.closest(".dgo");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openDay(r.dataset.k)}});
