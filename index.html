@@ -207,8 +207,8 @@ input{width:150px}
 .gkr b{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--bg);font-size:22px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .gkl .gkt{font-size:14px;font-weight:600;color:var(--gc)}
 .gkw{font-size:13px;color:var(--ink)}
-.gkm{font-size:12px;color:var(--mute);line-height:1.45;font-variant-numeric:tabular-nums}
-.gkx{display:flex;gap:4px;margin-top:2px}.gkx i{width:7px;height:7px;border-radius:50%;background:var(--mc);opacity:.9}
+.gkm{align-self:stretch;display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:3px 8px;margin:4px 2px 0;padding-top:8px;border-top:1px solid var(--line);font-size:12px;color:var(--mute);text-align:left;font-variant-numeric:tabular-nums}.gkm b{color:var(--ink);font-weight:600;text-align:right}
+.gkx{align-self:stretch;display:flex;justify-content:space-between;margin:2px 2px 0;padding-top:7px;border-top:1px solid var(--line);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}.gkx span{display:flex;align-items:center;gap:4px}.gkx i{width:7px;height:7px;border-radius:50%;background:var(--mc)}
 .gkc.na{--gc:var(--mute)}.gkc.na .gkr b{font-size:15px;color:var(--mute)}
 </style>
 </head>
@@ -273,7 +273,7 @@ input{width:150px}
 <div class="now" id="now"></div>
 <div id="banner"></div>
 
-<section class="gk" id="gk"><div class="gkh"><h2>Golfkeli seuraavat 7 päivää</h2><p class="lead">Arvio päivän parhaasta neljän tunnin peliajasta valoisaan aikaan. Mukana lämpötila, sade ja tuuli kolmen mallin keskiarvona. Avaa päivä klikkaamalla.</p></div><div class="gkl" id="gkl"></div></section>
+<section class="gk" id="gk"><div class="gkh"><h2>Golfkeli seuraavat 7 päivää</h2><p class="lead">Arvio päivän parhaasta neljän tunnin peliajasta valoisaan aikaan. Mukana lämpötila, sade ja tuuli kolmen mallin keskiarvona. Kortin alareunan pisteet ovat kunkin mallin oma arvosana (Ilmatieteenlaitos, Yr, ECMWF). Avaa päivä klikkaamalla.</p></div><div class="gkl" id="gkl"></div></section>
 
 
 <div class="ctop"><div class="cleft"><div class="tabs" role="tablist">
@@ -516,7 +516,7 @@ function renderGolf(){const el=$("#gkl");if(!el)return;const now=Date.now(),toda
     const w=best.w,mn=Math.min(...w.map(h=>h.temp)),mx=Math.max(...w.map(h=>h.temp)),rs=w.reduce((a,h)=>a+h.rain,0),wm=Math.max(...w.map(h=>h.wind));
     const ms=SRC.map(src=>{const P=per[src.id];if(!P)return null;const v=w.map(h=>P[h.t]).filter(Boolean);if(!v.length)return null;return v.reduce((a,h)=>a+hourScore(h.temp,h.rain||0,h.wind||0,h.gust),0)/v.length});
     const tt=mn===mx||Math.round(mn)===Math.round(mx)?num(mx)+"°":num(mn)+"…"+num(mx)+"°";
-    return`<button type="button" class="gkc" data-k="${k}" style="--gc:${c[2]}" title="Avaa päivä tunneittain">${lab}<span class="gkr" style="--p:${Math.round(best.v*10)}"><b>${num(best.v,0)}</b></span><span class="gkt">${c[1]}</span><span class="gkw">klo ${hh(best.a)}–${hh(best.b)}</span><span class="gkm">${tt} · ${num(wm)} m/s<br>${rs<.05?"poutaa":num(rs,1)+" mm"}</span><span class="gkx" title="Mallien arviot: ${SRC.map((s2,j)=>s2.name+" "+(ms[j]==null?"–":num(ms[j],0))).join(", ")}">${ms.map((v,j)=>v==null?"":`<i style="--mc:${gkCat(v)[2]}"></i>`).join("")}</span></button>`}).join("");
+    return`<button type="button" class="gkc" data-k="${k}" style="--gc:${c[2]}" title="Avaa päivä tunneittain">${lab}<span class="gkr" style="--p:${Math.round(best.v*10)}"><b>${num(best.v,0)}</b></span><span class="gkt">${c[1]}</span><span class="gkw">klo ${hh(best.a)}–${hh(best.b)}</span><span class="gkm"><span>Lämpö</span><b>${tt}</b><span>Tuuli</span><b>${num(wm)} m/s</b><span>Sade</span><b>${num(rs,1)} mm</b></span><span class="gkx">${SRC.map((s2,j)=>`<span title="${esc(s2.name)}: ${ms[j]==null?"ei tietoa":num(ms[j],0)+"/10"}"><i style="--mc:${s2.c}"></i>${ms[j]==null?"–":num(ms[j],0)}</span>`).join("")}</span></button>`}).join("");
 }
 $("#gkl").addEventListener("click",e=>{const b=e.target.closest(".gkc");if(b)openDay(b.dataset.k)});
 const openDay=k=>{day=k;view="day";store.set("gs-view",view);renderTabs();document.querySelector(".tabs").scrollIntoView({behavior:"smooth",block:"start"})};
