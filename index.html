@@ -215,19 +215,19 @@ input{width:150px}
 .nc.wx,.nd.wx{position:relative;overflow:hidden;isolation:isolate;border-color:rgba(255,255,255,.18);color:#fff;--ink:#fff;--mute:rgba(255,255,255,.78);background:var(--sky);box-shadow:0 8px 24px -14px rgba(0,0,0,.45)}
 .nc.wx::before,.nc.wx::after,.nd.wx::before,.nd.wx::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
 .nc.wx .dot{box-shadow:0 0 0 2px rgba(255,255,255,.85)}
-.wx-clear{--sky:linear-gradient(165deg,#2f7fd6 0%,#5fa7e6 55%,#9fd0f3 100%)}
+.wx-clear{--sky:linear-gradient(165deg,#2a70c2 0%,#4b92d6 55%,#76b4e3 100%)}
 .wx-clear::before{background:radial-gradient(circle at 90% 8%,rgba(255,240,180,.9) 0 14px,rgba(255,222,130,.5) 30px,rgba(255,200,90,0) 130px)}
-.wx-partly{--sky:linear-gradient(165deg,#4a83c0 0%,#7ba7d1 60%,#b3cde3 100%)}
+.wx-partly{--sky:linear-gradient(165deg,#41779f 0%,#6593bd 60%,#8fb1d0 100%)}
 .wx-partly::before{background:radial-gradient(circle at 86% 14%,rgba(255,230,150,.8) 0 16px,rgba(255,214,110,0) 80px)}
 .wx-partly::after,.wx-cloud::after,.wx-fog::after{background:radial-gradient(ellipse 90px 34px at 78% 30%,rgba(255,255,255,.38),transparent 70%),radial-gradient(ellipse 120px 40px at 60% 18%,rgba(255,255,255,.28),transparent 70%),radial-gradient(ellipse 150px 46px at 95% 90%,rgba(255,255,255,.22),transparent 70%)}
-.wx-cloud{--sky:linear-gradient(165deg,#6f7e8c 0%,#8f9ca8 60%,#b2bcc5 100%)}
-.wx-fog{--sky:linear-gradient(180deg,#8d979e 0%,#a9b1b6 60%,#c3c9cc 100%)}
+.wx-cloud{--sky:linear-gradient(165deg,#5f6e7c 0%,#7a8794 60%,#96a2ad 100%)}
+.wx-fog{--sky:linear-gradient(180deg,#6f7a82 0%,#8a949b 60%,#a2abb1 100%)}
 .wx-rain{--sky:linear-gradient(165deg,#3f4e5f 0%,#56677a 60%,#71828f 100%)}
 .wx-rain::before,.wx-storm::before{background:repeating-linear-gradient(105deg,rgba(255,255,255,0) 0 7px,rgba(190,215,255,.2) 7px 8px,rgba(255,255,255,0) 8px 15px);-webkit-mask:linear-gradient(180deg,transparent 0,#000 40%,#000 100%);mask:linear-gradient(180deg,transparent 0,#000 40%,#000 100%)}
 .wx-rain::after{background:radial-gradient(ellipse 160px 40px at 75% 0,rgba(255,255,255,.18),transparent 70%)}
 .wx-storm{--sky:linear-gradient(165deg,#272c3a 0%,#3e4558 60%,#575d70 100%)}
-.wx-snow{--sky:linear-gradient(165deg,#61758a 0%,#8597aa 60%,#aebccb 100%)}
-.wx-snow::before{background-image:radial-gradient(circle,rgba(255,255,255,.5) 1.2px,transparent 1.6px),radial-gradient(circle,rgba(255,255,255,.3) 1px,transparent 1.4px);background-size:26px 26px,17px 17px;background-position:0 0,9px 11px;-webkit-mask:linear-gradient(180deg,transparent 0,#000 45%);mask:linear-gradient(180deg,transparent 0,#000 45%)}
+.wx-snow{--sky:linear-gradient(165deg,#4c6075 0%,#687c91 60%,#8798aa 100%)}
+.wx-snow::before{background-image:radial-gradient(circle,rgba(255,255,255,.35) 1.1px,transparent 1.5px),radial-gradient(circle,rgba(255,255,255,.2) .9px,transparent 1.3px);background-size:26px 26px,17px 17px;background-position:0 0,9px 11px;-webkit-mask:linear-gradient(180deg,transparent 0,#000 45%);mask:linear-gradient(180deg,transparent 0,#000 45%)}
 /* night: darker skies, stars when clear */
 .wx-n.wx-clear,.wx-n.wx-partly{--sky:linear-gradient(165deg,#0a1330 0%,#17264d 60%,#2a3d6b 100%)}
 .wx-n.wx-clear::before,.wx-n.wx-partly::before{background-image:radial-gradient(circle,rgba(255,255,255,.9) .9px,transparent 1.4px),radial-gradient(circle,rgba(255,255,255,.55) .7px,transparent 1.2px);background-size:37px 31px,23px 19px;background-position:5px 3px,14px 9px;-webkit-mask:linear-gradient(180deg,#000 0,transparent 75%);mask:linear-gradient(180deg,#000 0,transparent 75%)}
@@ -245,7 +245,10 @@ input{width:150px}
 @media(prefers-reduced-motion:reduce){.nd .live{animation:none}}
 .ndw{font-size:14px;color:var(--mute);font-weight:500;white-space:nowrap}
 .ndb{flex:1;align-self:flex-start;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:4px;padding-bottom:6px}
-.nd .ndb b{flex:none;display:block;text-align:right;margin:0}.ndb .ndw{text-align:right}
+.nd .ndb b{flex:none;display:block;margin:0}
+.nd h3{font-size:18px;letter-spacing:-.01em}
+.nd.wx::before,.nd.wx::after{display:none}
+.wx{text-shadow:0 1px 3px rgba(0,0,0,.28)}
 </style>
 </head>
 <body>
@@ -428,7 +431,7 @@ async function load(){
 
 const at=(list,t)=>list?.find(h=>Math.abs(h.t-t)<30*6e4);
 const nearest=(list,t)=>list?.reduce((b,h)=>!b||Math.abs(h.t-t)<Math.abs(b.t-t)?h:b,null);
-function tick(){const el=$("#nd");if(!el)return;const d=new Date(),wd=new Intl.DateTimeFormat("fi-FI",{timeZone:TZ,weekday:"long"}).format(d),p=parts(d);const dm=new Intl.DateTimeFormat("fi-FI",{timeZone:TZ,day:"numeric",month:"long"}).format(d);el.innerHTML=`<h3><span class="live"></span>Juuri nyt</h3><span class="ndb"><span class="ndw">${esc(wd[0].toUpperCase()+wd.slice(1))} ${esc(p.dm)}</span><b>${hm(d)}</b></span>`}
+function tick(){const el=$("#nd");if(!el)return;const d=new Date(),wd=new Intl.DateTimeFormat("fi-FI",{timeZone:TZ,weekday:"long"}).format(d),p=parts(d);const dm=new Intl.DateTimeFormat("fi-FI",{timeZone:TZ,day:"numeric",month:"long"}).format(d);el.innerHTML=`<h3>Juuri nyt</h3><span class="ndb"><span class="ndw">${esc(wd[0].toUpperCase()+wd.slice(1))} ${esc(p.dm)}</span><b>${hm(d)}</b></span>`}
 setInterval(tick,30000);
 function renderNow(){
   const now=new Date();const n1=nearest(data.fmi,now),n2=nearest(data.yr,now),n3=nearest(data.ec,now);const ref=n1||n2||n3;
