@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Golfsää</title>
-<meta name="claude:search" content="Golfsää on sääsivu golfareille, joka näyttää Ilmatieteenlaitoksen ja Yr:n ennusteet rinnakkain vertailtavaksi. Valitse paikkakunta ja katso tunti-, päivä- tai kymmenen päivän ennuste sekä sadetutka ja 12 tunnin sade-ennustekartta. Siisti, minimalistinen ulkoasu vihreillä golfkorosteilla ja kuvitetulla väylämaisemalla.">
+<meta name="claude:search" content="Golfsää on sääsivu golfareille, joka näyttää Ilmatieteenlaitoksen, Yr:n ja ECMWF:n ennusteet rinnakkain vertailtavaksi. Valitse paikkakunta ja katso tunti-, päivä- tai kymmenen päivän ennuste sekä sadetutka ja 12 tunnin sade-ennustekartta. Siisti, minimalistinen ulkoasu vihreillä golfkorosteilla ja kuvitetulla väylämaisemalla.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -15,7 +15,7 @@
    COLOUR white or night ground, near-black ink, fairway green accent; blue = Ilmatieteenlaitos, orange = Yr
    TYPE system SF / Inter, weights doing the work
    LAYOUT scene band with place and now-cards, then tabs and the comparison list; radar map last */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0f0d);--ink:light-dark(#121513,#eef2ef);--mute:light-dark(#69716c,#98a19b);--line:light-dark(#e7eae8,#242a26);--panel:light-dark(#f4f6f5,#151a17);--card:light-dark(rgba(255,255,255,.92),rgba(21,26,23,.9));--green:light-dark(#1b8748,#3fcf76);--fmi:light-dark(#2a63df,#6e98ff);--yr:light-dark(#d65d27,#ff8d54);--fc:light-dark(#9aa19d,#5f6762)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0f0d);--ink:light-dark(#121513,#eef2ef);--mute:light-dark(#69716c,#98a19b);--line:light-dark(#e7eae8,#242a26);--panel:light-dark(#f4f6f5,#151a17);--card:light-dark(rgba(255,255,255,.92),rgba(21,26,23,.9));--green:light-dark(#1b8748,#3fcf76);--fmi:light-dark(#2a63df,#6e98ff);--yr:light-dark(#d65d27,#ff8d54);--ec:light-dark(#7b4bd1,#b28dff);--fc:light-dark(#9aa19d,#5f6762)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -200,7 +200,7 @@ input{width:150px}
 </section>
 
 <footer>
-  Ennusteet: <a href="https://www.ilmatieteenlaitos.fi/avoin-data">Ilmatieteenlaitoksen avoin data</a> (CC BY 4.0) ja <a href="https://www.yr.no">Yr</a> / <a href="https://api.met.no">MET Norway</a> (CC BY 4.0). Sadetutka: <a href="https://www.rainviewer.com">RainViewer</a>. Sade-ennustekartta: MET Norway (CC BY 4.0) <a href="https://open-meteo.com">Open-Meteon</a> kautta. Kartta © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-tekijät. Paikkahaku: <a href="https://open-meteo.com">Open-Meteo</a>. Foreca lisätään, kun maksullinen rajapinta on käytössä.
+  Ennusteet: <a href="https://www.ilmatieteenlaitos.fi/avoin-data">Ilmatieteenlaitoksen avoin data</a> (CC BY 4.0), <a href="https://www.yr.no">Yr</a> / <a href="https://api.met.no">MET Norway</a> (CC BY 4.0) ja <a href="https://www.ecmwf.int">ECMWF</a> (CC BY 4.0, <a href="https://open-meteo.com">Open-Meteon</a> kautta). Sadetutka: <a href="https://www.rainviewer.com">RainViewer</a>. Sade-ennustekartta: MET Norway (CC BY 4.0) <a href="https://open-meteo.com">Open-Meteon</a> kautta. Kartta © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-tekijät. Paikkahaku: <a href="https://open-meteo.com">Open-Meteo</a>. Foreca lisätään, kun maksullinen rajapinta on käytössä.
 </footer>
 </div>
 
@@ -208,7 +208,7 @@ input{width:150px}
 <script>
 {
 const PRESETS=[["Tapiola Golf",60.231,24.738],["Helsinki",60.1699,24.9384],["Espoo",60.2055,24.6559],["Vantaa",60.2934,25.0378],["Hyvinkää",60.6305,24.8597],["Hämeenlinna",60.9959,24.4643],["Lahti",60.9827,25.6612],["Vierumäki",61.115,26.02],["Kotka",60.4664,26.9458],["Hanko",59.8236,22.9681],["Turku",60.4518,22.2666],["Pori",61.4851,21.7974],["Tampere",61.4978,23.761],["Lappeenranta",61.0587,28.1887],["Mikkeli",61.6886,27.2723],["Jyväskylä",62.2426,25.7473],["Kuopio",62.8924,27.677],["Joensuu",62.601,29.7636],["Seinäjoki",62.7903,22.8403],["Vaasa",63.0951,21.6165],["Oulu",65.0121,25.4651],["Rovaniemi",66.5039,25.7294]];
-const SRC=[{id:"fmi",name:"Ilmatieteenlaitos",c:"var(--fmi)"},{id:"yr",name:"Yr",c:"var(--yr)"}];
+const SRC=[{id:"fmi",name:"Ilmatieteenlaitos",c:"var(--fmi)"},{id:"yr",name:"Yr",c:"var(--yr)"},{id:"ec",name:"ECMWF",c:"var(--ec)"}];
 const FORECA={id:"fc",name:"Foreca",c:"var(--fc)"};
 const TZ="Europe/Helsinki";
 const $=s=>document.querySelector(s);
@@ -240,6 +240,13 @@ async function getYr(lat,lon){
   const j=await r.json();
   return j.properties.timeseries.map(e=>{const i=e.data.instant.details,n1=e.data.next_1_hours,n6=e.data.next_6_hours,n=n1||n6;return{t:new Date(e.time),span:n1?1:6,temp:i.air_temperature,wind:i.wind_speed,gust:i.wind_speed_of_gust??null,dir:i.wind_from_direction,cloud:i.cloud_area_fraction,rain:n?.details?.precipitation_amount??null,cat:yrCat(n?.summary?.symbol_code)||"cloud"}});
 }
+function wmoCat(c,night){if(c==null)return null;if(c===0)return night?"moon":"sun";if(c<=2)return night?"partlyn":"partly";if(c===3)return"cloud";if(c===45||c===48)return"fog";if(c===56||c===57||c===66||c===67)return"sleet";if(c>=51&&c<=61||c===80)return"lrain";if(c>=63&&c<=65||c===81||c===82)return"rain";if(c>=71&&c<=77||c===85||c===86)return"snow";if(c>=95)return"thunder";return"cloud"}
+async function getEC(lat,lon){
+  const u=m=>`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&hourly=temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation,cloud_cover,weather_code,is_day&wind_speed_unit=ms&forecast_days=10&timezone=UTC&models=${m}`;
+  let r=await fetch(u("ecmwf_ifs"));if(!r.ok)r=await fetch(u("ecmwf_ifs025"));if(!r.ok)throw new Error("ECMWF "+r.status);
+  const H=(await r.json()).hourly;const now=Date.now()-36e5;
+  return H.time.map((t,k)=>{const h={t:new Date(t+"Z"),span:1,temp:H.temperature_2m[k],wind:H.wind_speed_10m[k],gust:H.wind_gusts_10m[k],dir:H.wind_direction_10m[k],rain:H.precipitation[k],cloud:H.cloud_cover[k]};h.cat=wmoCat(H.weather_code[k],H.is_day[k]===0)||derive(h,H.is_day[k]===0);return h}).filter(h=>h.temp!=null&&+h.t>=now);
+}
 function demo(lat,lon,seed,bias){
   let s=seed;const rnd=()=>(s=s*16807%2147483647)/2147483647;const out=[];const t0=new Date();t0.setUTCMinutes(0,0,0);
   for(let k=0;k<240;k++){const t=new Date(+t0+k*36e5);if(seed===7&&k>60&&t.getUTCHours()%6)continue;const span=seed===7&&k>60?6:1;const hl=(t.getUTCHours()+2)%24;const day=k/24;
@@ -256,12 +263,12 @@ const syncPreset=()=>{const i=PRESETS.findIndex(p=>p[0]===loc.name);$("#preset")
 
 async function load(){
   syncPreset();$("#pname").textContent=loc.name;$("#psub").textContent="Ladataan ennusteita…";
-  const [a,b]=await Promise.allSettled([getFMI(loc.lat,loc.lon),getYr(loc.lat,loc.lon)]);
-  data={fmi:a.status==="fulfilled"?a.value:null,yr:b.status==="fulfilled"?b.value:null};
-  const errs={fmi:a.reason?.message,yr:b.reason?.message};
-  isDemo=!data.fmi&&!data.yr;
-  if(isDemo){data={fmi:demo(loc.lat,loc.lon,3,0),yr:demo(loc.lat,loc.lon,7,-.7)};$("#banner").innerHTML=`<p class="banner">Esikatselu esimerkkidatalla: tämä näkymä ei saa yhteyttä sääpalveluihin. Kun sivu on omassa osoitteessaan verkossa, luvut tulevat suoraan Ilmatieteenlaitokselta ja Yr:stä.</p>`}
-  else $("#banner").innerHTML=(errs.fmi||errs.yr)?`<p class="banner">Osa lähteistä ei vastannut: ${esc([errs.fmi&&"Ilmatieteenlaitos",errs.yr&&"Yr"].filter(Boolean).join(", "))}. Yritä hetken päästä uudelleen.</p>`:"";
+  const [a,b,c]=await Promise.allSettled([getFMI(loc.lat,loc.lon),getYr(loc.lat,loc.lon),getEC(loc.lat,loc.lon)]);
+  data={fmi:a.status==="fulfilled"?a.value:null,yr:b.status==="fulfilled"?b.value:null,ec:c.status==="fulfilled"?c.value:null};
+  const errs={fmi:a.reason?.message,yr:b.reason?.message,ec:c.reason?.message};
+  isDemo=!data.fmi&&!data.yr&&!data.ec;
+  if(isDemo){data={fmi:demo(loc.lat,loc.lon,3,0),yr:demo(loc.lat,loc.lon,7,-.7),ec:demo(loc.lat,loc.lon,11,.5)};$("#banner").innerHTML=`<p class="banner">Esikatselu esimerkkidatalla: tämä näkymä ei saa yhteyttä sääpalveluihin. Kun sivu on omassa osoitteessaan verkossa, luvut tulevat suoraan Ilmatieteenlaitokselta, Yr:stä ja ECMWF:ltä.</p>`}
+  else $("#banner").innerHTML=(errs.fmi||errs.yr||errs.ec)?`<p class="banner">Osa lähteistä ei vastannut: ${esc([errs.fmi&&"Ilmatieteenlaitos",errs.yr&&"Yr",errs.ec&&"ECMWF"].filter(Boolean).join(", "))}. Yritä hetken päästä uudelleen.</p>`:"";
   const p=parts(new Date());$("#psub").textContent=`${p.wd} ${p.dm} klo ${p.h}`+(isDemo?" · esimerkkidata":"");
   renderNow();renderTabs();radarCenter();
 }
@@ -269,17 +276,17 @@ async function load(){
 const at=(list,t)=>list?.find(h=>Math.abs(h.t-t)<30*6e4);
 const nearest=(list,t)=>list?.reduce((b,h)=>!b||Math.abs(h.t-t)<Math.abs(b.t-t)?h:b,null);
 function renderNow(){
-  const now=new Date();const n1=nearest(data.fmi,now),n2=nearest(data.yr,now);const ref=n1||n2;
+  const now=new Date();const n1=nearest(data.fmi,now),n2=nearest(data.yr,now),n3=nearest(data.ec,now);const ref=n1||n2||n3;
   const hero=$("#hero");hero.dataset.sky=!ref?"cloudy":["sun","moon","partly","partlyn"].includes(ref.cat)?"clear":["cloud","fog"].includes(ref.cat)?"cloudy":"wet";
   const m=now.getMonth();hero.dataset.season=(m>=10||m<=2)&&ref&&ref.temp<=1?"winter":"";
   const card=(s,h)=>h?`<div class="nc" style="--c:${s.c}"><h3><span class="dot"></span>${s.name}</h3><div class="big">${icon(h.cat)}${deg(h.temp)}</div><ul><li>${LABEL[h.cat]||""}</li><li>Tuuli <b>${num(h.wind)}</b>${h.gust!=null?` (puuskat ${num(h.gust)})`:""} m/s</li><li>Sade <b>${num(h.rain,1)}</b> mm/h</li></ul></div>`:`<div class="nc off" style="--c:${s.c}"><h3><span class="dot"></span>${s.name}</h3><p>Ei tietoja juuri nyt.</p></div>`;
-  $("#now").innerHTML=card(SRC[0],n1)+card(SRC[1],n2)+`<div class="nc off" style="--c:var(--fc)"><h3><span class="dot"></span>Foreca</h3><p>Paikka valmiina kolmannelle lähteelle. Forecan data vaatii maksullisen rajapinnan.</p></div>`;
+  $("#now").innerHTML=card(SRC[0],n1)+card(SRC[1],n2)+card(SRC[2],n3);
 }
 
 function hoursFor(){
   const now=new Date();now.setMinutes(0,0,0);
   if(view==="hours"){const end=+now+24*36e5;return{from:+now,to:end}}
-  const list=data.fmi||data.yr;const hs=list.filter(h=>parts(h.t).key===day);
+  const list=data.fmi||data.yr||data.ec;const hs=list.filter(h=>parts(h.t).key===day);
   return{from:hs.length?Math.max(+hs[0].t,+now):+now,to:hs.length?+hs[hs.length-1].t:+now,day};
 }
 function dayKeys(){const k=new Set();for(const s of SRC)for(const h of data[s.id]||[])k.add(parts(h.t).key);return[...k].sort().slice(0,10)}
@@ -318,7 +325,7 @@ function drawChart(){
   const hrs=(to-from)/36e5,every=W<520?(hrs>18?6:3):(hrs>18?3:2);
   for(let t=from;t<=to;t+=36e5){const p=parts(new Date(t));if(p.h%every===0)g+=`<text x="${x(t)}" y="${H-6}" text-anchor="middle">${p.h}</text>`}
   const bw=Math.max(2,Math.min(8,(W-L-R)/hrs/3));
-  pts.forEach((p,i)=>{for(const h of p.h){const r=(h.rain||0)/h.span;if(r>0)g+=`<rect x="${x(+h.t)+(i?1:-bw-1)}" y="${H-B-ry(r)}" width="${bw}" height="${ry(r)}" rx="1.5" fill="${p.src.c}" opacity=".45"/>`}});
+  pts.forEach((p,i)=>{for(const h of p.h){const r=(h.rain||0)/h.span;if(r>0)g+=`<rect x="${x(+h.t)+(i-(pts.length-1)/2)*(bw+1)-bw/2}" y="${H-B-ry(r)}" width="${bw}" height="${ry(r)}" rx="1.5" fill="${p.src.c}" opacity=".45"/>`}});
   pts.forEach(p=>{if(p.h.length<2)return;g+=`<polyline fill="none" stroke="${p.src.c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${p.h.map(h=>x(+h.t).toFixed(1)+","+y(h.temp).toFixed(1)).join(" ")}"/>`});
   s.innerHTML=g;
 }
