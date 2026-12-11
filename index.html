@@ -662,9 +662,14 @@ function golfList(){if(golf)return Promise.resolve(golf);const c=store.get("gs-g
     if(j){const P=FIPOLY.split(" ").map(Number),pts=[];for(let i=0;i<P.length;i+=2)pts.push([P[i],P[i+1]]);
       const inFI=(la,lo)=>{let c=false;for(let i=0,k=pts.length-1;i<pts.length;k=i++){const[a1,o1]=pts[i],[a2,o2]=pts[k];if((o1>lo)!==(o2>lo)&&la<(a2-a1)*(lo-o1)/(o2-o1)+a1)c=!c}return c};
       j.elements=j.elements.filter(e=>{const la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon;return la!=null&&inFI(la,lo)})}
+    if(!j){/* varahaku: Photon (komoot), OSM-pohjainen haku joka sallii selaimen kyselyt */
+      const PB="https://photon.komoot.io/api/?osm_tag=leisure:golf_course&bbox=19.3,59.6,31.6,70.1&limit=50&q=";
+      const rs=await Promise.allSettled(["golf","golf club","golfklubi","golfseura","golfkenttä","golfkeskus"].map(w=>fetch(PB+encodeURIComponent(w)).then(r=>r.ok?r.json():null)));
+      const el=[];for(const r of rs)for(const f of r.value?.features||[]){const pr=f.properties||{};if(pr.countrycode&&pr.countrycode!=="FI")continue;el.push({lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0],tags:{name:pr.name,"addr:city":pr.city||pr.county||""}})}
+      if(el.length)j={elements:el,ph:1}}
     if(!j)throw new Error("Overpass");const seen=new Set();
     golf=j.elements.map(e=>({name:e.tags?.name,lat:e.lat??e.center?.lat,lon:e.lon??e.center?.lon,city:e.tags?.["addr:city"]||""})).filter(g=>g.name&&g.lat&&!seen.has(norm(g.name))&&seen.add(norm(g.name))).sort((a,b)=>a.name.localeCompare(b.name,"fi"));
-    store.set("gs-golf2",{t:Date.now(),l:golf});fillPreset();return golf})().catch(e=>{golfP=null;golfFail=true;fillPreset();return[]});
+    store.set("gs-golf2",{t:Date.now()-(j.ph?89*864e5:0),l:golf});fillPreset();return golf})().catch(e=>{golfP=null;golfFail=true;fillPreset();return[]});
   return golfP}
 async function search(){const q=$("#q").value.trim(),res=$("#res"),my=++sq;if(q.length<2){res.classList.remove("on");return}
   res.classList.add("on");const nq=norm(q);let g=null,pl=null;
