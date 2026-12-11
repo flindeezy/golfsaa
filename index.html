@@ -649,6 +649,8 @@ const norm=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,""
 const FIPOLY="59.7 20.5 60.5 19.3 63.5 21 65.8 24.1 67.5 23.6 68.4 22.3 69.1 20.6 69.1 21.4 68.6 23 68.7 25.7 69.9 26.5 70.1 28.4 69.2 29.3 68 30 67.5 29.6 66 29.9 64.5 30 63.5 31.6 62 31.4 61 29.5 60.4 27.8 59.9 26 59.8 23";
 function golfList(){if(golf)return Promise.resolve(golf);const c=store.get("gs-golf2")||store.get("gs-golf");if(c&&Date.now()-c.t<90*864e5&&c.l?.length){golf=c.l;fillPreset();return Promise.resolve(golf)}
   if(!golfP)golfP=(async()=>{
+    /* valmis lista sivun mukana (golf.json) on nopein: käytetään sitä ensin */
+    try{const r=await fetch("golf.json",{cache:"no-cache"});if(r.ok){const jj=await r.json();if(jj.l?.length>20){golf=jj.l;store.set("gs-golf2",{t:Date.now(),l:golf});fillPreset();return golf}}}catch(e){}
     /* nopein kysely: suorakulmio + vain tarvittavat tiedot, kaikki palvelimet rinnakkain, nopein voittaa; Suomen rajaus tehdään selaimessa */
     const q='[out:json][timeout:25];nwr["leisure"="golf_course"]["name"](59.6,19.3,70.1,31.6);out center tags qt;';
     const H=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://overpass.private.coffee/api/interpreter"];
