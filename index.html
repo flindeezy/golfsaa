@@ -655,7 +655,7 @@ function golfList(){if(golf)return Promise.resolve(golf);const c=store.get("gs-g
     const q='[out:json][timeout:25];nwr["leisure"="golf_course"]["name"](59.6,19.3,70.1,31.6);out center tags qt;';
     const H=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://overpass.private.coffee/api/interpreter"];
     const race=async qq=>{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),60000);
-      const one=h=>fetch(h+"?data="+encodeURIComponent(qq),{signal:ac.signal}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(jj=>jj.elements?.length>20?jj:Promise.reject("tyhjä"));
+      const one=h=>fetch(h,{method:"POST",body:new URLSearchParams({data:qq}),signal:ac.signal}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(jj=>jj.elements?.length>20?jj:Promise.reject("tyhjä"));
       try{return await Promise.any(H.map(one))}catch(e){return null}finally{clearTimeout(tm);ac.abort()}};
     let j=await race(q);
     if(!j)j=await race('[out:json][timeout:60];area["ISO3166-1"="FI"][admin_level=2]->.a;nwr["leisure"="golf_course"]["name"](area.a);out center tags;');
