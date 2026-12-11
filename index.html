@@ -647,9 +647,18 @@ $("#golfsel").addEventListener("focus",()=>{golfList()});
 let golfFail=false,golf=null,golfP=null,sq=0,stmr=null;
 const norm=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
 const FIPOLY="59.7 20.5 60.5 19.3 63.5 21 65.8 24.1 67.5 23.6 68.4 22.3 69.1 20.6 69.1 21.4 68.6 23 68.7 25.7 69.9 26.5 70.1 28.4 69.2 29.3 68 30 67.5 29.6 66 29.9 64.5 30 63.5 31.6 62 31.4 61 29.5 60.4 27.8 59.9 26 59.8 23";
-function golfList(){if(golf)return Promise.resolve(golf);const c=store.get("gs-golf2")||store.get("gs-golf");if(c&&Date.now()-c.t<30*864e5&&c.l?.length){golf=c.l;fillPreset();return Promise.resolve(golf)}
-  if(!golfP)golfP=(async()=>{const qs=['[out:json][timeout:60];area["ISO3166-1"="FI"][admin_level=2]->.a;nwr["leisure"="golf_course"]["name"](area.a);out center tags;',`[out:json][timeout:60];nwr["leisure"="golf_course"]["name"](poly:"${FIPOLY}");out center tags;`];let j=null;
-    outer:for(const q of qs)for(const h of["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"]){try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),45000);const r=await fetch(h+"?data="+encodeURIComponent(q),{signal:ac.signal});clearTimeout(tm);if(r.ok){const jj=await r.json();if(jj.elements?.length>20){j=jj;break outer}}}catch(e){}}
+function golfList(){if(golf)return Promise.resolve(golf);const c=store.get("gs-golf2")||store.get("gs-golf");if(c&&Date.now()-c.t<90*864e5&&c.l?.length){golf=c.l;fillPreset();return Promise.resolve(golf)}
+  if(!golfP)golfP=(async()=>{
+    /* nopein kysely: suorakulmio + vain tarvittavat tiedot, kaikki palvelimet rinnakkain, nopein voittaa; Suomen rajaus tehdään selaimessa */
+    const q='[out:json][timeout:25];nwr["leisure"="golf_course"]["name"](59.6,19.3,70.1,31.6);out center tags qt;';
+    const H=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://overpass.private.coffee/api/interpreter"];
+    const ac=new AbortController();
+    const one=h=>fetch(h+"?data="+encodeURIComponent(q),{signal:ac.signal}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(jj=>jj.elements?.length>20?jj:Promise.reject("tyhjä"));
+    const tm=setTimeout(()=>ac.abort(),30000);let j=null;
+    try{j=await Promise.any(H.map(one))}catch(e){}clearTimeout(tm);ac.abort();
+    if(j){const P=FIPOLY.split(" ").map(Number),pts=[];for(let i=0;i<P.length;i+=2)pts.push([P[i],P[i+1]]);
+      const inFI=(la,lo)=>{let c=false;for(let i=0,k=pts.length-1;i<pts.length;k=i++){const[a1,o1]=pts[i],[a2,o2]=pts[k];if((o1>lo)!==(o2>lo)&&la<(a2-a1)*(lo-o1)/(o2-o1)+a1)c=!c}return c};
+      j.elements=j.elements.filter(e=>{const la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon;return la!=null&&inFI(la,lo)})}
     if(!j)throw new Error("Overpass");const seen=new Set();
     golf=j.elements.map(e=>({name:e.tags?.name,lat:e.lat??e.center?.lat,lon:e.lon??e.center?.lon,city:e.tags?.["addr:city"]||""})).filter(g=>g.name&&g.lat&&!seen.has(norm(g.name))&&seen.add(norm(g.name))).sort((a,b)=>a.name.localeCompare(b.name,"fi"));
     store.set("gs-golf2",{t:Date.now(),l:golf});fillPreset();return golf})().catch(e=>{golfP=null;golfFail=true;fillPreset();return[]});
@@ -665,6 +674,7 @@ async function search(){const q=$("#q").value.trim(),res=$("#res"),my=++sq;if(q.
 $("#sf").addEventListener("submit",e=>{e.preventDefault();clearTimeout(stmr);search()});
 $("#q").addEventListener("input",()=>{clearTimeout(stmr);stmr=setTimeout(search,250)});
 $("#q").addEventListener("focus",()=>{golfList()});
+(window.requestIdleCallback||setTimeout)(()=>golfList(),1500);
 document.addEventListener("click",e=>{if(!e.target.closest(".place"))$("#res").classList.remove("on")});
 $("#geo").addEventListener("click",()=>{if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(p=>setLoc({name:"Oma sijainti",lat:p.coords.latitude,lon:p.coords.longitude}),()=>{$("#banner").innerHTML=`<p class="banner">Sijaintia ei saatu. Valitse paikka listasta tai hae nimellä.</p>`})});
 
